@@ -1,0 +1,1748 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#6d4bd8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Ma semaine" />
+    <meta name="description" content="Emploi du temps hebdomadaire Kerro Air, lundi au vendredi, week-end off." />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <title>Emploi du temps autonome</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f2f3fa;
+        --card: #ffffff;
+        --card-2: #eceef7;
+        --ink: #191922;
+        --ink-2: #5b5b6b;
+        --ink-3: #62626f;
+        --line: #e2e3ef;
+        --shadow: 0 6px 24px rgba(38, 32, 92, 0.08);
+        --prosp: #e5484d;
+        --youtube: #f76b15;
+        --prod: #0091ff;
+        --dev: #8e4ec6;
+        --contacts: #33509e;
+        --sport: #30a46c;
+        --pause: #7cb350;
+        --brand: #6d4bd8;
+        --brand-2: #e5484d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101014;
+          --card: #1c1c23;
+          --card-2: #26262f;
+          --line: #2e2e3a;
+          --ink: #f3f3f7;
+          --ink-2: #b3b3c2;
+          --ink-3: #a8a8ba;
+          --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+          --contacts: #7d9bff;
+          --pause: #9ccc65;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- Header ---------- */
+      .dateline {
+        font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.82rem; font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand);
+      }
+      h1 {
+        font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 2rem;
+        line-height: 1.12; margin: 6px 0 4px;
+      }
+      .motive { color: var(--ink-2); font-size: 1.02rem; font-weight: 600; margin: 0; }
+
+      .hero {
+        margin-top: 18px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 22px; box-shadow: var(--shadow); padding: 18px;
+        display: flex; gap: 18px; align-items: center;
+      }
+      .ringbox { position: relative; width: 104px; height: 104px; flex: 0 0 auto; }
+      .ringbox svg { transform: rotate(-90deg); display: block; }
+      .ring-bg { stroke: var(--card-2); }
+      .ring-fg { stroke: url(#ringGrad); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+      .ring-num {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .ring-num b { font-size: 1.45rem; font-weight: 800; line-height: 1; }
+      .ring-num span { font-size: 0.68rem; font-weight: 700; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 3px; }
+      .hero-side { flex: 1 1 auto; min-width: 0; }
+      .hero-side h2 { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.06rem; font-weight: 700; margin: 0 0 6px; }
+      .hero-side p { margin: 0; color: var(--ink-2); font-weight: 600; font-size: 0.95rem; }
+      .nowline { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+        padding: 5px 11px; font-size: 0.82rem; font-weight: 800; color: #fff;
+      }
+      .pill.next { background: var(--card-2); color: var(--ink-2); }
+      .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.6s infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+      /* ---------- Nav ---------- */
+      .navrow { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
+      .navbtn {
+        min-width: 44px; min-height: 44px; border-radius: 14px; background: var(--card);
+        border: 1px solid var(--line); font-size: 1.25rem; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center; padding: 0 12px;
+      }
+      .navbtn.today { font-size: 0.9rem; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .navtitle { flex: 1 1 auto; text-align: center; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 1.02rem; text-transform: capitalize; }
+      .weekstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+      .daychip {
+        min-height: 56px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        padding: 6px 2px;
+      }
+      .daychip .dow { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+      .daychip .dnum { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 1.05rem; }
+      .daychip .mini { width: 22px; height: 4px; border-radius: 2px; background: var(--card-2); overflow: hidden; margin-top: 3px; }
+      .daychip .mini i { display: block; height: 100%; background: linear-gradient(90deg, var(--youtube), var(--sport)); }
+      .daychip.sel { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .daychip.sel .dow { color: rgba(255,255,255,0.75); }
+      .daychip.sel .mini { background: rgba(255,255,255,0.3); }
+      .daychip.sel .mini i { background: #fff; }
+      .daychip.off .dnum, .daychip.off .dow { color: var(--ink-3); }
+
+      .seg { display: flex; background: var(--card-2); border-radius: 14px; padding: 4px; margin-top: 16px; }
+      .seg button {
+        flex: 1 1 0; min-height: 40px; border-radius: 11px; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-weight: 700; font-size: 0.92rem; color: var(--ink-2);
+      }
+      .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+
+      /* ---------- Task cards ---------- */
+      .list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .task {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .task.current { outline: 2px solid var(--cat, var(--brand)); outline-offset: -2px; }
+      .task-main {
+        display: flex; align-items: stretch; gap: 0; width: 100%; text-align: left; padding: 0;
+      }
+      .task-check {
+        flex: 0 0 auto; width: 58px; min-height: 62px; display: flex; align-items: center; justify-content: center;
+      }
+      .box {
+        width: 30px; height: 30px; border-radius: 10px; border: 2.5px solid var(--cat, var(--ink-3));
+        display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.15s;
+        background: transparent;
+      }
+      .box svg { width: 17px; height: 17px; stroke: #fff; stroke-width: 3.4; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.2s; }
+      .task.done .box { background: var(--cat, var(--sport)); }
+      .task.done .box svg { opacity: 1; transform: scale(1); }
+      .task-body { flex: 1 1 auto; min-width: 0; padding: 12px 14px 12px 0; display: flex; flex-direction: column; justify-content: center; }
+      .task-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .task-time { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--cat, var(--ink-2)); white-space: nowrap; }
+      .task-title { font-weight: 800; font-size: 1.02rem; line-height: 1.25; }
+      .task.done .task-title { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 2px; }
+      .task-note { color: var(--ink-2); font-size: 0.9rem; font-weight: 600; margin-top: 3px; }
+      .task-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+      .catchip {
+        font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+        color: var(--cat); background: color-mix(in srgb, var(--cat) 13%, transparent);
+        padding: 3px 9px; border-radius: 999px;
+      }
+      .livechip { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--cat); color: #fff; padding: 3px 9px; border-radius: 999px; }
+      .lotcount { font-size: 0.82rem; font-weight: 800; color: var(--ink-2); }
+      .expandbtn {
+        flex: 0 0 auto; min-width: 44px; min-height: 62px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; color: var(--ink-3); transition: transform 0.2s;
+      }
+      .task.open .expandbtn { transform: rotate(180deg); }
+      .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
+      .task.open .lot { display: block; }
+      .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
+      .lot-head span { font-size: 0.85rem; font-weight: 800; color: var(--ink-2); }
+      .lot-all { min-height: 36px; padding: 4px 10px; font-size: 0.82rem; font-weight: 800; color: var(--brand); }
+      .contact {
+        display: flex; align-items: center; gap: 4px; border-radius: 12px; padding: 2px 4px;
+      }
+      .contact:hover { background: var(--card-2); }
+      .contact .c-check { flex: 0 0 auto; width: 46px; min-height: 46px; display: flex; align-items: center; justify-content: center; }
+      .contact .c-box { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--ink-3); display: flex; align-items: center; justify-content: center; }
+      .contact .c-box svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 3.6; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+      .contact.done .c-box { background: var(--sport); border-color: var(--sport); }
+      .contact.done .c-box svg { opacity: 1; }
+      .contact .c-name { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 0.95rem; padding: 6px 0; }
+      .contact.done .c-name { color: var(--ink-3); text-decoration: line-through; }
+      .contact .c-handle { color: var(--ink-3); font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .contact a.ig {
+        flex: 0 0 auto; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;
+        color: var(--brand); font-weight: 800; font-size: 0.85rem; text-decoration: none; border-radius: 10px;
+      }
+
+      .offday {
+        background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+        padding: 30px 22px; text-align: center;
+      }
+      .offday .big { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 1.5rem; margin: 0 0 6px; }
+      .offday p { color: var(--ink-2); font-weight: 600; margin: 0; }
+
+      /* ---------- Rappels ---------- */
+      .section-title { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 1.08rem; margin: 26px 0 10px; }
+      .reminder {
+        display: flex; gap: 4px; align-items: stretch; background: var(--card); border: 1px solid var(--line);
+        border-left: 5px solid var(--youtube); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden;
+      }
+      .reminder .task-check { width: 54px; min-height: 58px; }
+      .reminder .box { border-color: var(--youtube); }
+      .reminder.done .box { background: var(--youtube); }
+      .reminder.done .r-title { color: var(--ink-3); text-decoration: line-through; }
+      .reminder .r-body { flex: 1 1 auto; padding: 11px 14px 11px 0; display: flex; flex-direction: column; justify-content: center; }
+      .r-title { font-weight: 800; font-size: 0.98rem; }
+      .r-sub { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin-top: 2px; }
+
+      /* ---------- Semaine ---------- */
+      .weekgrid { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+      .weekday {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+        padding: 14px 16px; text-align: left; width: 100%;
+      }
+      .weekday .wd-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .weekday .wd-name { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 1rem; text-transform: capitalize; }
+      .weekday .wd-count { font-size: 0.85rem; font-weight: 800; color: var(--ink-2); }
+      .bar { height: 9px; border-radius: 5px; background: var(--card-2); overflow: hidden; margin-top: 10px; }
+      .bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--brand), var(--youtube), var(--sport)); transition: width 0.5s ease; }
+      .weekday .wd-tasks { margin-top: 9px; color: var(--ink-2); font-size: 0.88rem; font-weight: 600; line-height: 1.5; }
+      .weekday.today { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+      .actions { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+      .btn {
+        min-height: 46px; border-radius: 14px; padding: 0 18px; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700;
+        font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .btn.ghost { background: var(--card); border: 1px solid var(--line); color: var(--ink-2); }
+      .legend { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+      .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+      .foot { margin-top: 18px; color: var(--ink-3); font-size: 0.85rem; font-weight: 600; }
+
+      .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      .confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 3px; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(105vh) rotate(560deg); } }
+
+      :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+      .syncbar { margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); }
+      .syncbar .sdot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); flex: 0 0 auto; }
+      .syncbar.ok .sdot { background: var(--sport); }
+      .syncbar.busy .sdot { background: var(--youtube); }
+      .syncbar.off .sdot { background: var(--prosp); }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p class="dateline" id="dateline"></p>
+      <h1 id="greeting">Salut Fedelin</h1>
+      <p class="motive" id="motive"></p>
+
+      <section class="hero" aria-label="Progression du jour">
+        <div class="ringbox">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#6d4bd8" />
+                <stop offset="55%" stop-color="#f76b15" />
+                <stop offset="100%" stop-color="#30a46c" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="52" cy="52" r="44" fill="none" stroke-width="11" />
+            <circle class="ring-fg" id="ringFg" cx="52" cy="52" r="44" fill="none" stroke-width="11"
+              stroke-dasharray="276.5" stroke-dashoffset="276.5" />
+          </svg>
+          <div class="ring-num"><b id="ringPct">0%</b><span>du jour</span></div>
+        </div>
+        <div class="hero-side">
+          <h2 id="heroTitle"></h2>
+          <p id="heroSub"></p>
+          <div class="nowline" id="nowline"></div>
+        </div>
+      </section>
+
+      <div class="navrow">
+        <button class="navbtn" id="prevDay" aria-label="Jour précédent">‹</button>
+        <div class="navtitle" id="navtitle"></div>
+        <button class="navbtn today" id="todayBtn">Aujourd'hui</button>
+        <button class="navbtn" id="nextDay" aria-label="Jour suivant">›</button>
+      </div>
+      <div class="weekstrip" id="weekstrip" role="tablist" aria-label="Jours de la semaine"></div>
+
+      <div class="seg" role="tablist" aria-label="Vue">
+        <button id="segDay" class="on">Journée</button>
+        <button id="segWeek">Semaine</button>
+      </div>
+
+      <main id="content"></main>
+
+      <section id="remindersWrap">
+        <h2 class="section-title">À ne pas oublier</h2>
+        <div id="reminders"></div>
+      </section>
+
+      <div class="actions">
+        <button class="btn ghost" id="resetDay">Réinitialiser cette journée</button>
+      </div>
+
+      <div class="legend" aria-label="Légende des couleurs">
+        <span><i style="background:var(--prosp)"></i>Prospection</span>
+        <span><i style="background:var(--youtube)"></i>YouTube</span>
+        <span><i style="background:var(--prod)"></i>Tournage / post-prod</span>
+        <span><i style="background:var(--dev)"></i>Développement</span>
+        <span><i style="background:var(--contacts)"></i>Contacts / collabs</span>
+        <span><i style="background:var(--sport)"></i>Sport</span>
+        <span><i style="background:var(--pause)"></i>Pause</span>
+      </div>
+      <p class="syncbar" id="syncbar" role="status" aria-live="polite"><span class="sdot" aria-hidden="true"></span><span id="syncText">Sauvegarde locale</span></p>
+      <p class="foot">Semaine type du lundi au vendredi — week-end off, sans prospection ni tournage ni montage. Temps pour toi dès 19h.</p>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+      "use strict";
+
+      /* ===== Configuration synchronisation (Google Apps Script) =====
+         Remplacer la valeur ci-dessous par l'URL « exec » de l'application
+         web Apps Script déployée (voir README-mise-en-ligne.md).
+         Tant que le placeholder est là, l'appli fonctionne en local
+         uniquement (localStorage), sans aucune erreur. */
+      var CONFIG = {
+        appsScriptUrl: "https://script.google.com/macros/s/AKfycbxsARfpNbruQR3k2qzGWQhOwSC3Qtk6IKQYCjemCFc_g7UKJuHuNr-LYIsdTP0yALfjJA/exec"
+      };
+
+      /* ===== Données : semaine type (lun.–ven.) issue de son agenda =====
+         cat : prosp (rouge) · youtube (orange) · prod (bleu) ·
+               dev (violet) · contacts (bleu foncé) · sport (vert) · pause (vert clair) */
+      var TEMPLATE = {
+        1: [ // Lundi
+          { s: "09:00", e: "09:30", t: "Plan de semaine", cat: "dev" },
+          { s: "10:00", e: "11:00", t: "Prospection entreprises", cat: "prosp", lot: "ent" },
+          { s: "11:00", e: "12:30", t: "Développement entreprise – offre, packs, tarifs", cat: "dev" },
+          { s: "12:30", e: "14:00", t: "Pause vraie – déj sans écran + marche", cat: "pause" },
+          { s: "14:00", e: "15:15", t: "Prépa productions", cat: "prod" },
+          { s: "15:30", e: "16:15", t: "Prospection artistes", cat: "prosp", lot: "art" },
+          { s: "18:00", e: "19:00", t: "Sport – Force / salle", cat: "sport" }
+        ],
+        2: [ // Mardi
+          { s: "08:30", e: "09:00", t: "Check matériel", cat: "prod" },
+          { s: "09:00", e: "12:30", t: "Tournage / Interview", cat: "prod" },
+          { s: "12:30", e: "13:30", t: "Pause déj", cat: "pause" },
+          { s: "13:30", e: "15:15", t: "Tournage suite / B-roll", cat: "prod" },
+          { s: "15:30", e: "16:15", t: "Prospection artistes", cat: "prosp", lot: "art" },
+          { s: "16:15", e: "17:30", t: "Sauvegarde & tri", cat: "prod" },
+          { s: "18:00", e: "18:40", t: "Cardio léger / mobilité", cat: "sport" }
+        ],
+        3: [ // Mercredi
+          { s: "09:00", e: "10:00", t: "YouTube – écriture", cat: "youtube" },
+          { s: "10:00", e: "11:00", t: "Prospection entreprises", cat: "prosp", lot: "ent" },
+          { s: "11:00", e: "12:30", t: "YouTube – tournage", cat: "youtube" },
+          { s: "12:30", e: "14:00", t: "Pause vraie", cat: "pause" },
+          { s: "14:00", e: "15:15", t: "YouTube – montage v1", cat: "youtube" },
+          { s: "15:30", e: "17:00", t: "Nouveaux contacts / collabs", cat: "contacts" },
+          { s: "18:00", e: "19:00", t: "Sport – séance principale", cat: "sport" }
+        ],
+        4: [ // Jeudi
+          { s: "09:00", e: "12:30", t: "Tournage clip / client", cat: "prod" },
+          { s: "12:30", e: "13:30", t: "Pause déj", cat: "pause" },
+          { s: "13:30", e: "15:15", t: "Post-prod client", cat: "prod" },
+          { s: "15:30", e: "16:15", t: "Prospection artistes", cat: "prosp", lot: "art" },
+          { s: "16:15", e: "17:15", t: "Appel découverte", cat: "contacts" },
+          { s: "18:00", e: "18:40", t: "Course / mobilité", cat: "sport" }
+        ],
+        5: [ // Vendredi
+          { s: "09:00", e: "10:00", t: "Livraisons clients", cat: "prod" },
+          { s: "10:00", e: "11:00", t: "Prospection entreprises", cat: "prosp", lot: "ent" },
+          { s: "11:00", e: "12:30", t: "YouTube – finition & publication", cat: "youtube" },
+          { s: "12:30", e: "14:00", t: "Pause vraie", cat: "pause" },
+          { s: "14:00", e: "15:15", t: "Développement entreprise – portfolio, témoignages", cat: "dev" },
+          { s: "15:30", e: "16:00", t: "Prospection artistes", cat: "prosp", lot: "art" },
+          { s: "16:00", e: "17:30", t: "Bilan de semaine", cat: "dev" },
+          { s: "18:00", e: "19:00", t: "Sport – séance du vendredi", cat: "sport" }
+        ]
+      };
+
+      var CATNAMES = {
+        prosp: "Prospection", youtube: "YouTube", prod: "Tournage / post-prod",
+        dev: "Développement", contacts: "Contacts / collabs", sport: "Sport", pause: "Pause"
+      };
+
+      /* Notes ponctuelles rattachées à une date + un bloc */
+      var NOTES = {
+        "2026-12-09|YouTube – écriture": "Sujet du jour : ton téléphone comme moniteur pour la Sony A6700 — le script est prêt.",
+        "2026-12-09|YouTube – tournage": "Au programme : branchement Wi-Fi puis USB-C, waveform, fausses couleurs, focus peaking."
+      };
+
+      /* Rappels en attente (état au 9 décembre) */
+      var REMINDERS = [
+        { id: "dmic", t: "Répondre à Dmic Booster", s: "Il a répondu positivement le 8 déc. à ton DM pour un clip — ta réponse est prête, il ne reste qu'à l'envoyer." },
+        { id: "pains", t: "Retenter le DM à Pains et Merveilles", s: "Artisan nantais : l'envoi du 8 déc. a été bloqué par la limite quotidienne d'Instagram." },
+        { id: "dji", t: "Valider le mail de candidature DJI", s: "Le pitch pour l'appel aux créateurs est prêt — en attente de ton feu vert pour l'envoyer." }
+      ];
+
+      var LOTS = {
+  "2026-12-09": {
+    "ent": [
+      {
+        "n": "360Learning",
+        "h": "@360learningsuite"
+      },
+      {
+        "n": "Accenture",
+        "h": "@accenture"
+      },
+      {
+        "n": "Agicap",
+        "h": "@agicap_international"
+      },
+      {
+        "n": "Aircall",
+        "h": "@aircallhq"
+      },
+      {
+        "n": "Alan",
+        "h": "@avec_alan"
+      },
+      {
+        "n": "Ankorstore",
+        "h": "@ankorstore"
+      },
+      {
+        "n": "Brevo",
+        "h": "@brevo"
+      },
+      {
+        "n": "Capgemini",
+        "h": "@capgemini"
+      },
+      {
+        "n": "Contentsquare",
+        "h": "@contentsquareofficial"
+      },
+      {
+        "n": "Datadog",
+        "h": "@datadoghq"
+      }
+    ],
+    "art": [
+      {
+        "n": "La Mano 1.9",
+        "h": "@lamano1.9"
+      },
+      {
+        "n": "Théodora",
+        "h": "@theodorabosslady"
+      },
+      {
+        "n": "H JeuneCrack",
+        "h": "@hjeunecrack"
+      },
+      {
+        "n": "Wallace Cleaver",
+        "h": "@wallacecleaver"
+      },
+      {
+        "n": "Ruccie",
+        "h": "@rucccie"
+      },
+      {
+        "n": "BadBoo",
+        "h": "@bbbadboo"
+      },
+      {
+        "n": "Winnterzuko",
+        "h": "@winnterzuko"
+      },
+      {
+        "n": "Keeqaid",
+        "h": "@keeqaid"
+      },
+      {
+        "n": "8ruki",
+        "h": "@poweredbyruki"
+      },
+      {
+        "n": "Jeune Morty",
+        "h": "@jeunemorty"
+      }
+    ]
+  },
+  "2026-12-10": {
+    "ent": [
+      {
+        "n": "Deloitte France",
+        "h": "@deloitte_france"
+      },
+      {
+        "n": "Doctolib",
+        "h": "@doctolib"
+      },
+      {
+        "n": "Ledger",
+        "h": "@ledger"
+      },
+      {
+        "n": "Lucca",
+        "h": "@luccasoftware"
+      },
+      {
+        "n": "ManoMano",
+        "h": "@manomano.fr"
+      },
+      {
+        "n": "Odoo",
+        "h": "@odoo.official"
+      },
+      {
+        "n": "PayFit",
+        "h": "@payfit"
+      },
+      {
+        "n": "Pennylane",
+        "h": "@pennylane_accounting"
+      },
+      {
+        "n": "Qonto",
+        "h": "@qonto"
+      },
+      {
+        "n": "Sopra Steria France",
+        "h": "@soprasteria_fr"
+      }
+    ],
+    "art": [
+      {
+        "n": "Kerchak",
+        "h": "@kerchak9b"
+      },
+      {
+        "n": "Sherifflazone",
+        "h": "@sherifflazone"
+      },
+      {
+        "n": "Huntrill",
+        "h": "@huntrillion"
+      },
+      {
+        "n": "Leto",
+        "h": "@letopsothug"
+      },
+      {
+        "n": "Favé",
+        "h": "@fave.db"
+      },
+      {
+        "n": "Houdi",
+        "h": "@houdihood"
+      },
+      {
+        "n": "47MEOW",
+        "h": "@ak47meow"
+      },
+      {
+        "n": "NeS",
+        "h": "@nes.goat"
+      },
+      {
+        "n": "R2",
+        "h": "@r2n.91"
+      },
+      {
+        "n": "Cinco",
+        "h": "@cincoforreal"
+      }
+    ]
+  },
+  "2026-12-11": {
+    "ent": [
+      {
+        "n": "Sorare",
+        "h": "@sorare"
+      },
+      {
+        "n": "Swile",
+        "h": "@swilefrance"
+      },
+      {
+        "n": "Too Good To Go France",
+        "h": "@toogoodtogo.fr"
+      },
+      {
+        "n": "Vestiaire Collective",
+        "h": "@vestiaireco"
+      },
+      {
+        "n": "Mistral AI",
+        "h": "@mistralailabs"
+      },
+      {
+        "n": "Decathlon France",
+        "h": "@decathlon"
+      },
+      {
+        "n": "Maisons du Monde",
+        "h": "@maisonsdumonde"
+      },
+      {
+        "n": "SeLoger",
+        "h": "@seloger"
+      },
+      {
+        "n": "Leboncoin",
+        "h": "@leboncoin"
+      },
+      {
+        "n": "Cdiscount",
+        "h": "@cdiscount"
+      }
+    ],
+    "art": [
+      {
+        "n": "Merveille",
+        "h": "@merveille.music"
+      },
+      {
+        "n": "Meryl",
+        "h": "@meryl270"
+      },
+      {
+        "n": "Ino Casablanca",
+        "h": "@inocasablanca"
+      },
+      {
+        "n": "Zamdane",
+        "h": "@zamdane"
+      },
+      {
+        "n": "Elams",
+        "h": "@elamstone"
+      },
+      {
+        "n": "Typhee",
+        "h": "@typhmdba"
+      },
+      {
+        "n": "Houari",
+        "h": "@houariofficiel"
+      },
+      {
+        "n": "Missan",
+        "h": "@missan2vl"
+      },
+      {
+        "n": "METAH",
+        "h": "@metah014"
+      },
+      {
+        "n": "Ekloz",
+        "h": "@ekloz"
+      }
+    ]
+  },
+  "2026-12-12": {
+    "ent": [
+      {
+        "n": "Boulanger",
+        "h": "@boulanger"
+      },
+      {
+        "n": "IKEA France",
+        "h": "@ikeafrance"
+      },
+      {
+        "n": "La Redoute",
+        "h": "@laredoute"
+      },
+      {
+        "n": "Showroomprivé",
+        "h": "@showroomprive"
+      },
+      {
+        "n": "Leroy Merlin France",
+        "h": "@leroymerlin"
+      },
+      {
+        "n": "Michel et Augustin",
+        "h": "@micheletaugustin"
+      },
+      {
+        "n": "Fleury Michon",
+        "h": "@fleurymichon"
+      },
+      {
+        "n": "Withings",
+        "h": "@withings"
+      },
+      {
+        "n": "Sanofi",
+        "h": "@sanofi"
+      },
+      {
+        "n": "Bouygues Construction",
+        "h": "@bouygues_construction"
+      }
+    ],
+    "art": [
+      {
+        "n": "4tmos",
+        "h": "@4tmos"
+      },
+      {
+        "n": "NEMO",
+        "h": "@fuckunemo"
+      },
+      {
+        "n": "Deski",
+        "h": "@deskinojoke"
+      },
+      {
+        "n": "Mali",
+        "h": "@maliachnz"
+      },
+      {
+        "n": "Baddack",
+        "h": "@baddackkkk"
+      },
+      {
+        "n": "Jessie",
+        "h": "@jc__y7"
+      },
+      {
+        "n": "Josas",
+        "h": "@josas_officiel"
+      },
+      {
+        "n": "Toera",
+        "h": "@toera.22"
+      },
+      {
+        "n": "Okis",
+        "h": "@okis_69_"
+      },
+      {
+        "n": "Ne$bo",
+        "h": "@leanesbo"
+      }
+    ]
+  },
+  "2026-12-13": {
+    "ent": [
+      {
+        "n": "Lidl France",
+        "h": "@lidlfrance"
+      },
+      {
+        "n": "Fnac",
+        "h": "@fnac_officiel"
+      },
+      {
+        "n": "Veepee",
+        "h": "@veepee_fr"
+      },
+      {
+        "n": "Century 21 France",
+        "h": "@century21fr"
+      },
+      {
+        "n": "E.Leclerc",
+        "h": "@leclerc"
+      },
+      {
+        "n": "Carrefour France",
+        "h": "@carrefourfrance"
+      },
+      {
+        "n": "Auchan",
+        "h": "@auchan_france"
+      },
+      {
+        "n": "Danone (Talent France)",
+        "h": "@danonetalentfrance"
+      },
+      {
+        "n": "Nestlé France",
+        "h": "@nestleenfrance"
+      },
+      {
+        "n": "Orpi France",
+        "h": "@orpifrance"
+      }
+    ],
+    "art": [
+      {
+        "n": "Lincoln",
+        "h": "@lincoln.tpo"
+      },
+      {
+        "n": "Gusko",
+        "h": "@guskolessgo"
+      },
+      {
+        "n": "Modv",
+        "h": "@modv21_"
+      },
+      {
+        "n": "EMRODE",
+        "h": "@emrode__"
+      },
+      {
+        "n": "Antes & Madzes",
+        "h": "@antesetmadzes"
+      },
+      {
+        "n": "Samir Flynn",
+        "h": "@samir_flynn"
+      },
+      {
+        "n": "55ASKY",
+        "h": "@55_asky"
+      },
+      {
+        "n": "RYO$",
+        "h": "@ryos_seaa"
+      },
+      {
+        "n": "ZKR",
+        "h": "@zkrmusik"
+      },
+      {
+        "n": "Vink",
+        "h": "@vink8.6"
+      }
+    ]
+  },
+  "2026-12-14": {
+    "ent": [
+      {
+        "n": "Ouest-France",
+        "h": "@ouestfrance"
+      },
+      {
+        "n": "Le Wagon France",
+        "h": "@lewagonfrance"
+      },
+      {
+        "n": "OpenClassrooms",
+        "h": "@openclassrooms"
+      },
+      {
+        "n": "HelloWork",
+        "h": "@hellowork_"
+      },
+      {
+        "n": "Welcome to the Jungle",
+        "h": "@welcometothejungle"
+      },
+      {
+        "n": "Bpifrance (Big média)",
+        "h": "@bpifrance"
+      },
+      {
+        "n": "Station F",
+        "h": "@joinstationf"
+      },
+      {
+        "n": "Maddyness",
+        "h": "@bymaddyness"
+      },
+      {
+        "n": "La French Tech",
+        "h": "@lafrenchtech"
+      },
+      {
+        "n": "Sciences Po",
+        "h": "@sciencespo"
+      }
+    ],
+    "art": [
+      {
+        "n": "Lujipeka",
+        "h": "@lujipeka"
+      },
+      {
+        "n": "Ben PLG",
+        "h": "@ben_plg"
+      },
+      {
+        "n": "Bekar",
+        "h": "@bekarnfr"
+      },
+      {
+        "n": "Will LCK",
+        "h": "@will.lck"
+      },
+      {
+        "n": "Cheeko",
+        "h": "@3615cheeko"
+      },
+      {
+        "n": "Angelo304",
+        "h": "@angelo.304"
+      },
+      {
+        "n": "BKRBABYBOY",
+        "h": "@bkrbabyboy"
+      },
+      {
+        "n": "Bertox",
+        "h": "@bertoxenbrr"
+      },
+      {
+        "n": "Kuroy Lenid",
+        "h": "@kuroy_lenid"
+      },
+      {
+        "n": "Tommy Isaac",
+        "h": "@tommy.du.clvn"
+      }
+    ]
+  },
+  "2026-12-15": {
+    "ent": [
+      {
+        "n": "HEC Paris",
+        "h": "@hec_paris"
+      },
+      {
+        "n": "emlyon business school",
+        "h": "@emlyonbschool"
+      },
+      {
+        "n": "EDHEC Business School",
+        "h": "@edhec_bschool"
+      },
+      {
+        "n": "KEDGE Business School",
+        "h": "@kedgebs"
+      },
+      {
+        "n": "LNA Santé — Pôle de Santé de Breteuil",
+        "h": "@psb_lna"
+      },
+      {
+        "n": "Air France",
+        "h": "@airfrance"
+      },
+      {
+        "n": "Groupe SNCF",
+        "h": "@groupesncf"
+      },
+      {
+        "n": "Accor",
+        "h": "@accor"
+      },
+      {
+        "n": "TotalEnergies",
+        "h": "@totalenergies"
+      },
+      {
+        "n": "Engie",
+        "h": "@engie"
+      }
+    ],
+    "art": [
+      {
+        "n": "Joga",
+        "h": "@224joga"
+      },
+      {
+        "n": "Joey Larsé",
+        "h": "@joeylarse"
+      },
+      {
+        "n": "Cheeks",
+        "h": "@cheeksito"
+      },
+      {
+        "n": "0Degré",
+        "h": "@0.degre"
+      },
+      {
+        "n": "Nemovi",
+        "h": "@nemovi.wav"
+      },
+      {
+        "n": "Bikchak",
+        "h": "@bikchak_"
+      },
+      {
+        "n": "RnBoi",
+        "h": "@rnboii"
+      },
+      {
+        "n": "Enchantée Julia",
+        "h": "@enchantee_julia"
+      },
+      {
+        "n": "Ruthee",
+        "h": "@rutheecolors"
+      },
+      {
+        "n": "Dakeez",
+        "h": "@dakeez"
+      }
+    ]
+  },
+  "2026-12-16": {
+    "ent": [
+      {
+        "n": "EDF",
+        "h": "@edfofficiel"
+      },
+      {
+        "n": "BNP Paribas",
+        "h": "@bnpparibas"
+      },
+      {
+        "n": "Société Générale",
+        "h": "@societegenerale"
+      },
+      {
+        "n": "Crédit Agricole",
+        "h": "@creditagricole"
+      },
+      {
+        "n": "Airbus",
+        "h": "@airbus"
+      },
+      {
+        "n": "Safran",
+        "h": "@safran_group"
+      },
+      {
+        "n": "Renault Group",
+        "h": "@renaultgroup"
+      },
+      {
+        "n": "Michelin",
+        "h": "@michelin"
+      },
+      {
+        "n": "Saint-Gobain",
+        "h": "@saintgobaingroup"
+      },
+      {
+        "n": "Thales",
+        "h": "@thalesgroup"
+      }
+    ],
+    "art": [
+      {
+        "n": "Wamen",
+        "h": "@wamen_off"
+      },
+      {
+        "n": "Baby Neelou",
+        "h": "@babyneelou"
+      },
+      {
+        "n": "Maud Elka",
+        "h": "@maud_elka"
+      },
+      {
+        "n": "Yena Blue",
+        "h": "@yenablueoff"
+      },
+      {
+        "n": "Awa Lemen",
+        "h": "@awalemen"
+      },
+      {
+        "n": "ÉNAÉ",
+        "h": "@enae_music"
+      },
+      {
+        "n": "BB NOYAA",
+        "h": "@bbnoyaa"
+      },
+      {
+        "n": "Enock",
+        "h": "@514enock"
+      },
+      {
+        "n": "Yorssy",
+        "h": "@yorssy.dad.boy"
+      },
+      {
+        "n": "Benjamin Epps",
+        "h": "@benjamineppsoff"
+      }
+    ]
+  },
+  "2026-12-17": {
+    "ent": [
+      {
+        "n": "Dassault Aviation",
+        "h": "@dassaultaviation"
+      },
+      {
+        "n": "Orange",
+        "h": "@orange"
+      },
+      {
+        "n": "Bouygues Telecom",
+        "h": "@bouyguestelecom"
+      },
+      {
+        "n": "La Poste",
+        "h": "@laposte"
+      },
+      {
+        "n": "RATP",
+        "h": "@ratp"
+      },
+      {
+        "n": "Air Liquide",
+        "h": "@air_liquide_group"
+      },
+      {
+        "n": "Veolia",
+        "h": "@veoliafrance"
+      },
+      {
+        "n": "Suez",
+        "h": "@suez_group"
+      },
+      {
+        "n": "Amundi",
+        "h": "@amundi"
+      },
+      {
+        "n": "Club Med",
+        "h": "@clubmed"
+      }
+    ],
+    "art": [
+      {
+        "n": "Gennaria",
+        "h": "@gennaria_officiel"
+      },
+      {
+        "n": "NINOFF",
+        "h": "@ninoffofficiel"
+      },
+      {
+        "n": "LVRGESPRIT",
+        "h": "@lvrgesprit_"
+      },
+      {
+        "n": "Saïf",
+        "h": "@8ktrrr"
+      },
+      {
+        "n": "KLN",
+        "h": "@kln_lossaa"
+      },
+      {
+        "n": "Guy2bezbar",
+        "h": "@guy2bezbarofficial"
+      },
+      {
+        "n": "L2B",
+        "h": "@l2b_gang"
+      },
+      {
+        "n": "So La Lune",
+        "h": "@so.lalune"
+      },
+      {
+        "n": "Chilla",
+        "h": "@chillaofficiel"
+      },
+      {
+        "n": "Makala",
+        "h": "@makalaxtrm"
+      }
+    ]
+  }
+};
+
+      /* ===== État (persistant : enregistré sur l'appareil) =====
+         Chaque case cochée est sauvegardée immédiatement dans le stockage
+         local du navigateur et restaurée à la réouverture de l'appli. */
+      var checked = {};   // clé -> true
+      var openLots = {};  // clé bloc -> true
+      var stateWeek = null;      // semaine ISO de l'état, ex. "2026-W51"
+      var stateUpdatedAt = 0;    // horodatage ms de la dernière modification
+
+      var STORE_KEY = "emploi-du-temps-autonome:v1";
+      var storeOK = false;
+
+      /* Semaine ISO 8601 d'une date, ex. "2026-W51" (lundi = jour 1). */
+      function isoWeekKey(d) {
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var day = (x.getDay() + 6) % 7;          // lun=0 ... dim=6
+        x.setDate(x.getDate() - day + 3);        // jeudi de la semaine
+        var firstThu = new Date(x.getFullYear(), 0, 4);
+        var fday = (firstThu.getDay() + 6) % 7;
+        firstThu.setDate(firstThu.getDate() - fday + 3);
+        var week = 1 + Math.round((x - firstThu) / (7 * 24 * 3600 * 1000));
+        return x.getFullYear() + "-W" + pad(week);
+      }
+      /* Remise à zéro hebdomadaire : si l'état date d'une autre semaine,
+         les cases des journées repartent décochées (les rappels, eux,
+         sont conservés jusqu'à ce qu'ils soient cochés). */
+      function applyWeeklyReset() {
+        var wk = isoWeekKey(new Date());
+        if (stateWeek && stateWeek !== wk) {
+          Object.keys(checked).forEach(function (k) {
+            if (k.indexOf("rem|") !== 0) delete checked[k];
+          });
+          openLots = {};
+          celebrated = {};
+        }
+        stateWeek = wk;
+      }
+      function probeStore() {
+        try {
+          window.localStorage.setItem(STORE_KEY + ":probe", "1");
+          window.localStorage.removeItem(STORE_KEY + ":probe");
+          storeOK = true;
+        } catch (e) { storeOK = false; }
+      }
+      function statePayload() {
+        return {
+          week: stateWeek, updatedAt: stateUpdatedAt,
+          checked: checked, openLots: openLots, celebrated: celebrated
+        };
+      }
+      /* Sauvegarde locale immédiate (sans réseau). */
+      function saveState() {
+        if (!storeOK) return;
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(statePayload()));
+        } catch (e) { storeOK = false; }
+      }
+      /* À appeler après chaque modification par l'utilisateur :
+         sauvegarde locale immédiate + envoi Apps Script débouncé. */
+      function markDirty() {
+        stateUpdatedAt = Date.now();
+        saveState();
+        schedulePush();
+      }
+      function loadState() {
+        probeStore();
+        if (!storeOK) return;
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (data && data.checked) checked = data.checked;
+          if (data && data.openLots) openLots = data.openLots;
+          if (data && data.celebrated) celebrated = data.celebrated;
+          if (data && data.week) stateWeek = data.week;
+          if (data && data.updatedAt) stateUpdatedAt = data.updatedAt;
+        } catch (e) { /* données illisibles : on repart de zéro */ }
+      }
+
+      /* ===== Synchronisation Google Apps Script =====
+         GET  : récupère l'état stocké dans le Google Sheets.
+         POST : envoie l'état complet (text/plain, no-cors, comme le brief
+                client, pour éviter le préflight CORS qu'Apps Script
+                ne gère pas). L'état le plus récent (updatedAt) gagne. */
+      var syncConfigured = CONFIG.appsScriptUrl.indexOf("https://") === 0;
+      var pushTimer = null;
+      var pushPending = false;
+
+      function setSync(kind, text) {
+        var bar = document.getElementById("syncbar");
+        var label = document.getElementById("syncText");
+        if (!bar || !label) return;
+        bar.className = "syncbar" + (kind ? " " + kind : "");
+        label.textContent = text;
+      }
+      function schedulePush() {
+        if (!syncConfigured) { setSync("", "Sauvegarde locale (synchro non configurée)"); return; }
+        pushPending = true;
+        setSync("busy", "Synchronisation…");
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(pushState, 800);
+      }
+      function pushState() {
+        if (!syncConfigured || !pushPending) return;
+        if (!navigator.onLine) { setSync("off", "Hors ligne, sauvegarde locale"); return; }
+        var body = JSON.stringify(statePayload());
+        fetch(CONFIG.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: body
+        }).then(function () {
+          pushPending = false;
+          setSync("ok", "Synchronisé");
+        }).catch(function () {
+          setSync("off", "Hors ligne, sauvegarde locale");
+        });
+      }
+      /* Dernier envoi quand l'appli se ferme ou passe en arrière-plan. */
+      function flushPush() {
+        if (!syncConfigured || !pushPending) return;
+        var body = JSON.stringify(statePayload());
+        try {
+          if (navigator.sendBeacon &&
+              navigator.sendBeacon(CONFIG.appsScriptUrl, new Blob([body], { type: "text/plain;charset=utf-8" }))) {
+            pushPending = false;
+            return;
+          }
+        } catch (e) { /* on tente fetch ci-dessous */ }
+        try {
+          fetch(CONFIG.appsScriptUrl, {
+            method: "POST", mode: "no-cors", keepalive: true,
+            headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body
+          });
+          pushPending = false;
+        } catch (e) { /* l'état reste en local, renvoyé à la prochaine ouverture */ }
+      }
+      function pullState() {
+        if (!syncConfigured) { setSync("", "Sauvegarde locale (synchro non configurée)"); return; }
+        if (!navigator.onLine) { setSync("off", "Hors ligne, sauvegarde locale"); return; }
+        setSync("busy", "Synchronisation…");
+        fetch(CONFIG.appsScriptUrl, { method: "GET" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var remote = data && data.state;
+            if (remote && remote.updatedAt > stateUpdatedAt) {
+              checked = remote.checked || {};
+              openLots = remote.openLots || {};
+              celebrated = remote.celebrated || {};
+              stateWeek = remote.week || stateWeek;
+              stateUpdatedAt = remote.updatedAt;
+              applyWeeklyReset();
+              saveState();
+              render();
+              setSync("ok", "Synchronisé");
+            } else if (stateUpdatedAt > 0 && (!remote || remote.updatedAt < stateUpdatedAt)) {
+              pushPending = true;
+              pushState();
+            } else {
+              setSync("ok", "Synchronisé");
+            }
+          })
+          .catch(function () { setSync("off", "Hors ligne, sauvegarde locale"); });
+      }
+      window.addEventListener("online", function () { if (pushPending) pushState(); else pullState(); });
+      window.addEventListener("offline", function () { setSync("off", "Hors ligne, sauvegarde locale"); });
+
+      /* ===== Utilitaires dates ===== */
+      var DOW = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+      var DOW3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+      var MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function fromISO(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+      function mondayOf(d) { var x = new Date(d); var shift = (x.getDay() + 6) % 7; return addDays(x, -shift); }
+      function mins(hhmm) { var p = hhmm.split(":"); return (+p[0]) * 60 + (+p[1]); }
+      function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+      function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var todayISO = iso(today);
+      var viewDate = new Date(today);
+      var viewMode = "day"; // "day" | "week"
+
+      /* ===== Construction des éléments d'une journée =====
+         Renvoie la liste des blocs : template + lots de campagne orphelins. */
+      function dayItems(date) {
+        var key = iso(date);
+        var dow = date.getDay();
+        var items = [];
+        var tpl = TEMPLATE[dow] || [];
+        tpl.forEach(function (b, i) {
+          items.push({ id: "b" + dow + "-" + i, s: b.s, e: b.e, t: b.t, cat: b.cat, lot: b.lot || null, note: NOTES[key + "|" + b.t] || null });
+        });
+        var lots = LOTS[key];
+        if (lots) {
+          ["ent", "art"].forEach(function (kind) {
+            if (!lots[kind] || !lots[kind].length) return;
+            var attached = items.some(function (it) { return it.lot === kind; });
+            if (!attached) {
+              // Pas de créneau prospection ce jour-là dans la semaine type :
+              // le lot devient une carte « campagne » hors emploi du temps,
+              // pour ne pas chevaucher un autre bloc.
+              items.push({
+                id: "lot-" + kind, s: "", e: "", orphan: true,
+                t: kind === "ent" ? "Lot DM entreprises du jour" : "Lot DM artistes du jour",
+                cat: "prosp", lot: kind,
+                note: "Campagne de prospection — envoi prévu vers " + (kind === "ent" ? "10h37" : "15h24") + "."
+              });
+            }
+          });
+        }
+        items.sort(function (a, b) {
+          if (a.orphan) return 1;
+          if (b.orphan) return -1;
+          return mins(a.s) - mins(b.s);
+        });
+        return items;
+      }
+      function lotOf(dateKey, item) {
+        if (!item.lot) return null;
+        var lots = LOTS[dateKey];
+        return lots && lots[item.lot] ? lots[item.lot] : null;
+      }
+      function blockKey(dateKey, item) { return dateKey + "|" + item.id; }
+      function contactKey(dateKey, item, handle) { return dateKey + "|" + item.id + "|" + handle; }
+      function lotProgress(dateKey, item) {
+        var lot = lotOf(dateKey, item);
+        if (!lot) return null;
+        var done = 0;
+        lot.forEach(function (c) { if (checked[contactKey(dateKey, item, c.h)]) done++; });
+        return { done: done, total: lot.length };
+      }
+      function isBlockDone(dateKey, item) {
+        if (checked[blockKey(dateKey, item)]) return true;
+        var lp = lotProgress(dateKey, item);
+        return !!(lp && lp.total > 0 && lp.done === lp.total);
+      }
+      function dayProgress(date) {
+        var key = iso(date);
+        var items = dayItems(date);
+        if (!items.length) return { done: 0, total: 0 };
+        var done = 0;
+        items.forEach(function (it) { if (isBlockDone(key, it)) done++; });
+        return { done: done, total: items.length };
+      }
+
+      /* ===== Rendu ===== */
+      var $ = function (id) { return document.getElementById(id); };
+
+      function renderHeader() {
+        var now = new Date();
+        $("dateline").textContent = cap(DOW[now.getDay()]) + " " + now.getDate() + " " + MONTHS[now.getMonth()] + " " + now.getFullYear();
+        var h = now.getHours();
+        $("greeting").textContent = h < 6 ? "Encore debout, Fedelin ?" : h < 12 ? "Salut Fedelin, on attaque ?" : h < 18 ? "Salut Fedelin, on continue !" : "Belle journée, Fedelin";
+        var p = dayProgress(today);
+        var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+        $("ringPct").textContent = pct + "%";
+        $("ringFg").style.strokeDashoffset = (276.5 * (1 - pct / 100)).toFixed(1);
+        if (!p.total) {
+          $("heroTitle").textContent = "Journée off";
+          $("heroSub").textContent = "Rien au programme aujourd'hui — profite.";
+          $("motive").textContent = "Week-end : repos, pas de prospection, pas de montage.";
+        } else if (p.done === 0) {
+          $("heroTitle").textContent = p.total + " blocs au programme";
+          $("heroSub").textContent = "Coche chaque bloc quand il est bouclé.";
+          $("motive").textContent = "Chaque case cochée te rapproche d'une soirée libre dès 19h.";
+        } else if (p.done < p.total) {
+          $("heroTitle").textContent = p.done + " bloc" + (p.done > 1 ? "s" : "") + " bouclé" + (p.done > 1 ? "s" : "") + " sur " + p.total;
+          $("heroSub").textContent = "Plus que " + (p.total - p.done) + " — bon rythme, continue.";
+          $("motive").textContent = pct >= 50 ? "Plus de la moitié de la journée est faite." : "La machine est lancée, garde le cap.";
+        } else {
+          $("heroTitle").textContent = "Journée bouclée, bravo !";
+          $("heroSub").textContent = "Tout est coché. Soirée libre, tu l'as méritée.";
+          $("motive").textContent = "Objectif tenu : journée terminée, place au temps pour toi.";
+        }
+        // En cours / suivant (aujourd'hui uniquement)
+        var nl = $("nowline"); nl.innerHTML = "";
+        var items = dayItems(today);
+        var curMin = now.getHours() * 60 + now.getMinutes();
+        var cur = null, next = null;
+        items.forEach(function (it) {
+          if (curMin >= mins(it.s) && curMin < mins(it.e) && !cur) cur = it;
+          if (mins(it.s) > curMin && !next) next = it;
+        });
+        if (cur) {
+          nl.innerHTML += '<span class="pill" style="background:var(--' + cur.cat + ')"><span class="dot"></span>En cours : ' + esc(cur.t) + " · jusqu'à " + cur.e.replace(":", "h") + "</span>";
+        }
+        if (next) {
+          nl.innerHTML += '<span class="pill next">Ensuite : ' + esc(next.t) + " à " + next.s.replace(":", "h") + "</span>";
+        }
+        if (!cur && !next && items.length) {
+          nl.innerHTML = '<span class="pill next">Programme du jour terminé</span>';
+        }
+      }
+
+      function renderNav() {
+        $("navtitle").textContent = cap(DOW[viewDate.getDay()]) + " " + viewDate.getDate() + " " + MONTHS[viewDate.getMonth()];
+        var mon = mondayOf(viewDate);
+        var html = "";
+        for (var i = 0; i < 7; i++) {
+          var d = addDays(mon, i);
+          var k = iso(d);
+          var p = dayProgress(d);
+          var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+          var cls = "daychip" + (k === iso(viewDate) ? " sel" : "") + (i >= 5 ? " off" : "");
+          html += '<button class="' + cls + '" data-date="' + k + '" role="tab" aria-selected="' + (k === iso(viewDate)) + '">' +
+            '<span class="dow">' + DOW3[d.getDay()] + '</span><span class="dnum">' + d.getDate() + "</span>" +
+            (p.total ? '<span class="mini"><i style="width:' + pct + '%"></i></span>' : '<span class="mini"></span>') +
+            "</button>";
+        }
+        $("weekstrip").innerHTML = html;
+        var chips = $("weekstrip").querySelectorAll(".daychip");
+        for (var j = 0; j < chips.length; j++) {
+          chips[j].addEventListener("click", function () {
+            viewDate = fromISO(this.getAttribute("data-date"));
+            viewMode = "day"; syncSeg(); render();
+          });
+        }
+      }
+
+      function checkSVG() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6.5"/></svg>'; }
+
+      function taskCard(key, it, isToday, curMin) {
+          var bk = blockKey(key, it);
+          var done = isBlockDone(key, it);
+          var lot = lotOf(key, it);
+          var lp = lotProgress(key, it);
+          var isCurrent = !it.orphan && isToday && curMin >= mins(it.s) && curMin < mins(it.e);
+          var html = '<article class="task' + (done ? " done" : "") + (isCurrent ? " current" : "") + (openLots[bk] ? " open" : "") +
+            '" style="--cat:var(--' + it.cat + ')">';
+          html += '<div class="task-main">';
+          html += '<button class="task-check" data-block="' + bk + '" role="checkbox" aria-checked="' + done + '" aria-label="Marquer « ' + esc(it.t) + ' » comme fait"><span class="box">' + checkSVG() + "</span></button>";
+          html += '<div class="task-body"><div class="task-top">' +
+            (it.orphan ? "" : '<span class="task-time">' + it.s.replace(":", "h") + " – " + it.e.replace(":", "h") + "</span>") +
+            '<span class="task-title">' + esc(it.t) + "</span></div>";
+          if (it.note) html += '<div class="task-note">' + esc(it.note) + "</div>";
+          html += '<div class="task-meta"><span class="catchip">' + CATNAMES[it.cat] + "</span>";
+          if (isCurrent) html += '<span class="livechip">En cours</span>';
+          if (lp) html += '<span class="lotcount">' + lp.done + "/" + lp.total + " DM cochés</span>";
+          else if (it.lot) html += '<span class="lotcount">10 DM Instagram</span>';
+          html += "</div></div>";
+          if (lot) html += '<button class="expandbtn" data-expand="' + bk + '" aria-expanded="' + !!openLots[bk] + '" aria-label="Voir le lot du jour">▾</button>';
+          html += "</div>";
+          if (lot) {
+            html += '<div class="lot"><div class="lot-head"><span>Lot du jour — ' + lot.length + ' DM à envoyer</span>' +
+              '<button class="lot-all" data-all="' + bk + '">Tout cocher</button></div>';
+            lot.forEach(function (c) {
+              var ck = contactKey(key, it, c.h);
+              var cdone = !!checked[ck];
+              var handle = c.h.replace(/^@/, "");
+              html += '<div class="contact' + (cdone ? " done" : "") + '">' +
+                '<button class="c-check" data-contact="' + ck + '" role="checkbox" aria-checked="' + cdone + '" aria-label="DM envoyé à ' + esc(c.n) + '"><span class="c-box">' + checkSVG() + "</span></button>" +
+                '<span class="c-name">' + esc(c.n) + ' <span class="c-handle">' + esc(c.h) + "</span></span>" +
+                '<a class="ig" href="https://www.instagram.com/' + handle + '/" target="_blank" rel="noopener">Ouvrir</a></div>';
+            });
+            html += "</div>";
+          }
+          html += "</article>";
+          return html;
+      }
+
+      function renderDay() {
+        var key = iso(viewDate);
+        var items = dayItems(viewDate);
+        var now = new Date();
+        var isToday = key === todayISO;
+        var curMin = now.getHours() * 60 + now.getMinutes();
+        var timed = items.filter(function (it) { return !it.orphan; });
+        var orphans = items.filter(function (it) { return it.orphan; });
+        var html = "";
+        if (!timed.length) {
+          html += '<div class="offday"><p class="big">' + (viewDate.getDay() === 6 ? "Samedi off" : "Dimanche off") + '</p>' +
+            "<p>Pas de prospection, pas de tournage, pas de montage.<br>Recharge les batteries — la semaine reprend lundi.</p></div>";
+        }
+        if (timed.length) {
+          html += '<div class="list">';
+          timed.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
+          html += "</div>";
+        }
+        if (orphans.length) {
+          html += '<h2 class="section-title">Campagne du jour</h2><div class="list">';
+          orphans.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
+          html += "</div>";
+        }
+        $("content").innerHTML = html;
+        bindDayEvents(key, items);
+      }
+
+      function bindDayEvents(key, items) {
+        var byKey = {};
+        items.forEach(function (it) { byKey[blockKey(key, it)] = it; });
+        var cbs = $("content").querySelectorAll("[data-block]");
+        for (var i = 0; i < cbs.length; i++) {
+          cbs[i].addEventListener("click", function () {
+            var bk = this.getAttribute("data-block");
+            var it = byKey[bk];
+            var wasDone = isBlockDone(key, it);
+            if (wasDone) {
+              checked[bk] = false;
+              // si le bloc était bouclé via le lot, on décoche aussi les contacts
+              var lot = lotOf(key, it);
+              if (lot && !checked[bk]) lot.forEach(function (c) { checked[contactKey(key, it, c.h)] = false; });
+            } else {
+              checked[bk] = true;
+            }
+            afterToggle(key);
+          });
+        }
+        var exps = $("content").querySelectorAll("[data-expand]");
+        for (var j = 0; j < exps.length; j++) {
+          exps[j].addEventListener("click", function () {
+            var bk = this.getAttribute("data-expand");
+            openLots[bk] = !openLots[bk];
+            render();
+          });
+        }
+        var cts = $("content").querySelectorAll("[data-contact]");
+        for (var k = 0; k < cts.length; k++) {
+          cts[k].addEventListener("click", function () {
+            var ck = this.getAttribute("data-contact");
+            checked[ck] = !checked[ck];
+            afterToggle(key);
+          });
+        }
+        var alls = $("content").querySelectorAll("[data-all]");
+        for (var m = 0; m < alls.length; m++) {
+          alls[m].addEventListener("click", function () {
+            var bk = this.getAttribute("data-all");
+            var it = byKey[bk];
+            var lot = lotOf(key, it);
+            if (lot) lot.forEach(function (c) { checked[contactKey(key, it, c.h)] = true; });
+            afterToggle(key);
+          });
+        }
+      }
+
+      function renderWeek() {
+        var mon = mondayOf(viewDate);
+        var html = '<div class="weekgrid">';
+        for (var i = 0; i < 7; i++) {
+          var d = addDays(mon, i);
+          var key = iso(d);
+          var items = dayItems(d);
+          var p = dayProgress(d);
+          var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
+          html += '<button class="weekday' + (key === todayISO ? " today" : "") + '" data-date="' + key + '">' +
+            '<span class="wd-top"><span class="wd-name">' + DOW[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + "</span>" +
+            '<span class="wd-count">' + (p.total ? p.done + "/" + p.total + " blocs" : "Off") + "</span></span>";
+          if (p.total) {
+            html += '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+              '<span class="wd-tasks">' + items.map(function (it) { return esc(it.t); }).join(" · ") + "</span>";
+          } else {
+            html += '<span class="wd-tasks">Week-end off — repos complet.</span>';
+          }
+          html += "</button>";
+        }
+        html += "</div>";
+        $("content").innerHTML = html;
+        var cards = $("content").querySelectorAll(".weekday");
+        for (var j = 0; j < cards.length; j++) {
+          cards[j].addEventListener("click", function () {
+            viewDate = fromISO(this.getAttribute("data-date"));
+            viewMode = "day"; syncSeg(); render();
+          });
+        }
+      }
+
+      function renderReminders() {
+        var html = "";
+        REMINDERS.forEach(function (r) {
+          var done = !!checked["rem|" + r.id];
+          html += '<div class="reminder' + (done ? " done" : "") + '">' +
+            '<button class="task-check" data-rem="' + r.id + '" role="checkbox" aria-checked="' + done + '" aria-label="Marquer « ' + esc(r.t) + ' » comme fait"><span class="box">' + checkSVG() + "</span></button>" +
+            '<div class="r-body"><div class="r-title">' + esc(r.t) + '</div><div class="r-sub">' + esc(r.s) + "</div></div></div>";
+        });
+        $("reminders").innerHTML = html;
+        var btns = $("reminders").querySelectorAll("[data-rem]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function () {
+            var id = this.getAttribute("data-rem");
+            checked["rem|" + id] = !checked["rem|" + id];
+            markDirty();
+            renderReminders();
+          });
+        }
+      }
+
+      var celebrated = {};
+      function afterToggle(dateKey) {
+        markDirty();
+        render();
+        if (dateKey === todayISO) {
+          var p = dayProgress(today);
+          if (p.total && p.done === p.total && !celebrated[todayISO]) {
+            celebrated[todayISO] = true;
+            saveState();
+            confetti();
+          }
+        }
+      }
+      function confetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var box = $("confetti");
+        var colors = ["#6d4bd8", "#f76b15", "#30a46c", "#0091ff", "#e5484d", "#8e4ec6"];
+        var html = "";
+        for (var i = 0; i < 36; i++) {
+          var left = Math.random() * 100;
+          var delay = (Math.random() * 0.35).toFixed(2);
+          var dur = (1.4 + Math.random() * 1.1).toFixed(2);
+          html += '<i style="left:' + left + "%;background:" + colors[i % colors.length] +
+            ";animation-duration:" + dur + "s;animation-delay:" + delay + 's"></i>';
+        }
+        box.innerHTML = html;
+        setTimeout(function () { box.innerHTML = ""; }, 3200);
+      }
+
+      function syncSeg() {
+        $("segDay").className = viewMode === "day" ? "on" : "";
+        $("segWeek").className = viewMode === "week" ? "on" : "";
+      }
+      function render() {
+        saveState();
+        renderHeader();
+        renderNav();
+        if (viewMode === "day") renderDay(); else renderWeek();
+        renderReminders();
+      }
+
+      $("prevDay").addEventListener("click", function () { viewDate = addDays(viewDate, -1); render(); });
+      $("nextDay").addEventListener("click", function () { viewDate = addDays(viewDate, 1); render(); });
+      $("todayBtn").addEventListener("click", function () { viewDate = new Date(today); viewMode = "day"; syncSeg(); render(); });
+      $("segDay").addEventListener("click", function () { viewMode = "day"; syncSeg(); render(); });
+      $("segWeek").addEventListener("click", function () { viewMode = "week"; syncSeg(); render(); });
+      $("resetDay").addEventListener("click", function () {
+        var key = iso(viewDate);
+        Object.keys(checked).forEach(function (k) { if (k.indexOf(key + "|") === 0) delete checked[k]; });
+        markDirty();
+        render();
+      });
+
+      // Filet de sécurité : on réenregistre l'état quand l'appli passe
+      // en arrière-plan ou se ferme (mobile notamment).
+      window.addEventListener("pagehide", function () { saveState(); flushPush(); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") { saveState(); flushPush(); }
+      });
+
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () { /* hors ligne non disponible, l'appli marche quand même */ });
+        });
+      }
+
+      loadState();
+      applyWeeklyReset();
+      saveState();
+      render();
+      pullState();
+    </script>
+  </body>
+</html>
