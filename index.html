@@ -1673,16 +1673,21 @@
       }
 
       function meteoFor(dateKey) {
-        var list = serverData.meteo;
-        if (!Array.isArray(list)) return null;
+        var raw = serverData.meteo;
+        /* Le serveur renvoie soit un tableau de jours, soit {days: [...]}. */
+        var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.days) ? raw.days : null);
+        if (!list) return null;
         for (var i = 0; i < list.length; i++) {
           if (list[i] && String(list[i].date) === dateKey) return list[i];
         }
         return null;
       }
-      /* "08:32" -> "8h32" */
+      /* "08:32" ou "2026-12-14T08:45" -> "8h32" / "8h45" */
       function frHour(hhmm) {
-        var p = String(hhmm || "").split(":");
+        var s = String(hhmm || "");
+        var t = s.indexOf("T");
+        if (t >= 0) s = s.slice(t + 1, t + 6);
+        var p = s.split(":");
         if (p.length < 2) return String(hhmm || "");
         return (+p[0]) + "h" + (p[1] || "00");
       }
@@ -1693,14 +1698,14 @@
         var h = Math.floor(min / 60), m = min % 60;
         return h + " h" + (m ? " " + pad(m) : "");
       }
-      /* Matériel d'un bloc de tournage. Le serveur indexe par identifiant
-         de bloc ; on essaie aussi la clé "date|id" pour les versions
-         futures du serveur. */
+      /* Matériel d'un bloc de tournage. Le serveur peut indexer par
+         identifiant de bloc, ou renvoyer une seule liste pour la semaine
+         ({items: [...]}). On accepte les deux formes. */
       function gearForBlock(dateKey, item) {
         if (!item || item.cat !== "prod") return null;
         var g = serverData.gear;
         if (!g || typeof g !== "object") return null;
-        var list = g[dateKey + "|" + item.id] || g[item.id];
+        var list = g[dateKey + "|" + item.id] || g[item.id] || (Array.isArray(g.items) ? g.items : null);
         return Array.isArray(list) && list.length ? list : null;
       }
 
@@ -1740,21 +1745,25 @@
         var names = { prospection: "Prospection", tournage: "Tournage", youtube: "YouTube", dev: "Développement", contacts: "Contacts", sport: "Sport", pause: "Pause" };
         var parts = [];
         if (typeof st.done === "number" && typeof st.total === "number" && st.total > 0) {
-          parts.push(st.done + "/" + st.total + " blocs bouclés" + (typeof st.pct === "number" ? " (" + st.pct + " %)" : ""));
+          var pct = typeof st.pct === "number" ? st.pct : Math.round(100 * st.done / st.total);
+          parts.push(st.done + "/" + st.total + " blocs bouclés (" + pct + " %)");
         }
-        if (typeof st.sportDone === "number") parts.push("Sport " + st.sportDone + "/" + (st.sportGoal || 4));
+        if (typeof st.sportDone === "number") parts.push("Sport " + st.sportDone + "/" + (st.objectifSport || st.sportGoal || 4));
         if (typeof st.streak === "number" && st.streak > 0) parts.push("Série : " + st.streak + " jour" + (st.streak > 1 ? "s" : "") + " bouclé" + (st.streak > 1 ? "s" : ""));
         var cats = [];
-        if (st.minutesByCat && typeof st.minutesByCat === "object") {
-          Object.keys(st.minutesByCat).forEach(function (c) {
-            var m = st.minutesByCat[c];
+        var byCat = (st.minutesByCat && typeof st.minutesByCat === "object") ? st.minutesByCat
+          : (st.byCat && typeof st.byCat === "object") ? st.byCat : null;
+        var catLabel = st.minutesByCat ? "Temps coché" : "Temps prévu";
+        if (byCat) {
+          Object.keys(byCat).forEach(function (c) {
+            var m = byCat[c];
             if (m > 0) cats.push((names[c] || c) + " " + fmtHours(m));
           });
         }
         if (!parts.length && !cats.length) return "";
         var html = '<div class="weekstats"><div class="ws-title">Ta semaine</div>';
         if (parts.length) html += '<div class="ws-line">' + parts.map(function (p) { return esc(p); }).join(" · ") + "</div>";
-        if (cats.length) html += '<div class="ws-line">Temps coché : ' + cats.map(function (c) { return esc(c); }).join(" · ") + "</div>";
+        if (cats.length) html += '<div class="ws-line">' + catLabel + ' : ' + cats.map(function (c) { return esc(c); }).join(" · ") + "</div>";
         return html + "</div>";
       }
 
@@ -1774,11 +1783,23 @@
       }
 
       /* Rendez-vous Google Agenda qui ne viennent pas d'un bloc
-         (champ calendarEvents du serveur). Style distinct, sans case. */
-      function calendarEventsHtml(dateKey) {
+         (champ calendarEvents du serveur). Style distinct, sans case.
+         Le serveur renvoie aussi les blocs synchronisés : on écarte ceux
+         dont le titre correspond à un bloc du jour pour ne pas les
+         afficher deux fois. */
+      function calendarEventsHtml(dateKey, items) {
         var list = serverData.calendarEvents;
         if (!Array.isArray(list)) return "";
-        var evs = list.filter(function (ev) { return ev && String(ev.date) === dateKey; });
+        var blockTitles = {};
+        (items || []).forEach(function (it) { blockTitles[String(it.t || "").trim().toLowerCase()] = true; });
+        var evs = list.filter(function (ev) {
+          if (!ev) return false;
+          var d = ev.start ? new Date(ev.start) : null;
+          var evKey = ev.date ? String(ev.date) : (d && !isNaN(d.getTime()) ? iso(d) : "");
+          if (evKey !== dateKey) return false;
+          if (blockTitles[String(ev.title || "").trim().toLowerCase()]) return false;
+          return true;
+        });
         if (!evs.length) return "";
         var html = '<h2 class="section-title">Sur ton Agenda</h2><div class="list">';
         evs.forEach(function (ev) {
@@ -2144,7 +2165,7 @@
           orphans.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
           html += "</div>";
         }
-        html += calendarEventsHtml(key);
+        html += calendarEventsHtml(key, items);
         $("content").innerHTML = html;
         bindDayEvents(key, items);
       }
