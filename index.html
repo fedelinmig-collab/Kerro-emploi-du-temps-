@@ -241,14 +241,18 @@
         transform: scale(0.94);
       }
       .daychip.sel { animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-      .list .task { animation: fadeUp 0.35s ease both; }
-      .list .task:nth-child(2) { animation-delay: 0.04s; }
-      .list .task:nth-child(3) { animation-delay: 0.08s; }
-      .list .task:nth-child(4) { animation-delay: 0.12s; }
-      .list .task:nth-child(5) { animation-delay: 0.16s; }
-      .list .task:nth-child(6) { animation-delay: 0.2s; }
-      .list .task:nth-child(7) { animation-delay: 0.24s; }
-      .list .task:nth-child(8) { animation-delay: 0.28s; }
+      /* L'animation d'entrée ne joue qu'à la première ouverture d'une
+         journée (classe anim-in). Sans ça, chaque case cochée reconstruit
+         la liste et toutes les cartes repartent de opacity 0 : l'écran
+         semble s'éteindre un instant. */
+      .list.anim-in .task { animation: fadeUp 0.35s ease both; }
+      .list.anim-in .task:nth-child(2) { animation-delay: 0.04s; }
+      .list.anim-in .task:nth-child(3) { animation-delay: 0.08s; }
+      .list.anim-in .task:nth-child(4) { animation-delay: 0.12s; }
+      .list.anim-in .task:nth-child(5) { animation-delay: 0.16s; }
+      .list.anim-in .task:nth-child(6) { animation-delay: 0.2s; }
+      .list.anim-in .task:nth-child(7) { animation-delay: 0.24s; }
+      .list.anim-in .task:nth-child(8) { animation-delay: 0.28s; }
       .task.just-checked .box, .reminder.just-checked .box, .contact.just-checked .c-box {
         animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
@@ -1768,13 +1772,18 @@
         var curMin = now.getHours() * 60 + now.getMinutes();
         var timed = items.filter(function (it) { return !it.orphan; });
         var orphans = items.filter(function (it) { return it.orphan; });
+        // Animation d'entrée seulement quand on change de jour : cocher
+        // une case ne doit pas faire clignoter toute la liste.
+        var animIn = key !== lastAnimatedDayKey;
+        lastAnimatedDayKey = key;
+        var listCls = animIn ? "list anim-in" : "list";
         var html = "";
         if (!timed.length) {
           html += '<div class="offday"><p class="big">' + (viewDate.getDay() === 6 ? "Samedi off" : "Dimanche off") + '</p>' +
             "<p>Pas de prospection, pas de tournage, pas de montage.<br>Recharge les batteries — la semaine reprend lundi.</p></div>";
         }
         if (timed.length) {
-          html += '<div class="list">';
+          html += '<div class="' + listCls + '">';
           timed.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
           html += "</div>";
         }
@@ -1782,7 +1791,7 @@
           html += '<button class="addbtn" id="addBlock">+ Ajouter un bloc</button>';
         }
         if (orphans.length) {
-          html += '<h2 class="section-title">Campagne du jour</h2><div class="list">';
+          html += '<h2 class="section-title">Campagne du jour</h2><div class="' + listCls + '">';
           orphans.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
           html += "</div>";
         }
@@ -2125,6 +2134,7 @@
 
       var celebrated = {};
       var lastCheckedKey = null; // dernière case cochée, pour l'animation « pop »
+      var lastAnimatedDayKey = null; // journée dont l'entrée a déjà été animée
       function afterToggle(dateKey) {
         markDirty();
         render();
