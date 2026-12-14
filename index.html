@@ -202,6 +202,29 @@
       .dlg .dlg-actions .btn { flex: 1 1 0; }
       .btn.danger { background: #fdecec; border: 1px solid #f3c2c2; color: #c92a2a; }
       .btn.primary { background: var(--brand); color: #fff; }
+      .searchinput {
+        width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid var(--line);
+        background: var(--card); color: var(--ink); font: inherit; font-weight: 600;
+        padding: 8px 14px; margin-top: 16px;
+      }
+      .compose {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 16px; margin-top: 14px;
+      }
+      .compose h3 { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.02rem; margin: 0 0 4px; }
+      .compose .c-sub { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin: 0 0 10px; }
+      .compose label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink-2); margin: 10px 0 4px; }
+      .compose input, .compose textarea {
+        width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--card-2); color: var(--ink); font: inherit; font-weight: 600; padding: 8px 12px;
+      }
+      .compose textarea { min-height: 140px; resize: vertical; }
+      .compose .sendrow { display: flex; gap: 10px; margin-top: 14px; }
+      .compose .sendrow .btn { flex: 1 1 0; }
+      .sendwarn { background: #fff4e0; border: 1px solid #f5d9a0; color: #7a5200; border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; font-weight: 700; margin-top: 12px; }
+      .sendlog { margin-top: 16px; }
+      .sendlog .logrow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-top: 1px dashed var(--line); font-size: 0.88rem; font-weight: 700; color: var(--ink-2); }
+      .contact-row.sel { outline: 2px solid var(--brand); outline-offset: -2px; }
       .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
       .task.open .lot { display: block; }
       .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
@@ -326,6 +349,7 @@
       <div class="seg" role="tablist" aria-label="Vue">
         <button id="segDay" class="on">Journée</button>
         <button id="segWeek">Semaine</button>
+        <button id="segProspect">Prospection</button>
       </div>
 
       <main id="content"></main>
@@ -399,7 +423,10 @@
          Tant que le placeholder est là, l'appli fonctionne en local
          uniquement (localStorage), sans aucune erreur. */
       var CONFIG = {
-        appsScriptUrl: "https://script.google.com/macros/s/AKfycbxsARfpNbruQR3k2qzGWQhOwSC3Qtk6IKQYCjemCFc_g7UKJuHuNr-LYIsdTP0yALfjJA/exec"
+        appsScriptUrl: "https://script.google.com/macros/s/AKfycbxsARfpNbruQR3k2qzGWQhOwSC3Qtk6IKQYCjemCFc_g7UKJuHuNr-LYIsdTP0yALfjJA/exec",
+        /* Envoi d'e-mails : false tant que la fonction sendMail n'est pas
+           ajoutée côté Apps Script. Passer à true une fois le serveur prêt. */
+        emailSendingEnabled: false
       };
 
       /* ===== Données : semaine type (lun.–ven.) issue de son agenda =====
@@ -1253,6 +1280,7 @@
          local du navigateur et restaurée à la réouverture de l'appli. */
       var checked = {};   // clé -> true
       var openLots = {};  // clé bloc -> true
+      var sentMails = []; // e-mails envoyés depuis l'appli {to, name, subject, at}
       var customTemplate = null; // semaine type modifiée dans l'appli (null = modèle d'origine)
       var stateWeek = null;      // semaine ISO de l'état, ex. "2026-W51"
       var stateUpdatedAt = 0;    // horodatage ms de la dernière modification
@@ -1296,7 +1324,7 @@
         return {
           week: stateWeek, updatedAt: stateUpdatedAt,
           checked: checked, openLots: openLots, celebrated: celebrated,
-          customTemplate: customTemplate
+          customTemplate: customTemplate, sentMails: sentMails
         };
       }
       /* Sauvegarde locale immédiate (sans réseau). */
@@ -1324,6 +1352,7 @@
           if (data && data.openLots) openLots = data.openLots;
           if (data && data.celebrated) celebrated = data.celebrated;
           if (data && data.customTemplate) customTemplate = data.customTemplate;
+          if (data && data.sentMails) sentMails = data.sentMails;
           if (data && data.week) stateWeek = data.week;
           if (data && data.updatedAt) stateUpdatedAt = data.updatedAt;
         } catch (e) { /* données illisibles : on repart de zéro */ }
@@ -1400,6 +1429,7 @@
               openLots = remote.openLots || {};
               celebrated = remote.celebrated || {};
               customTemplate = remote.customTemplate || null;
+              sentMails = remote.sentMails || [];
               stateWeek = remote.week || stateWeek;
               stateUpdatedAt = remote.updatedAt;
               applyWeeklyReset();
@@ -1434,7 +1464,7 @@
       var today = new Date(); today.setHours(0, 0, 0, 0);
       var todayISO = iso(today);
       var viewDate = new Date(today);
-      var viewMode = "day"; // "day" | "week"
+      var viewMode = "day"; // "day" | "week" | "prospect"
 
       /* ===== Semaine type modifiable dans l'appli =====
          Le modèle d'origine (TEMPLATE) ne change jamais dans le code.
@@ -1862,6 +1892,125 @@
         }
       }
 
+      /* ===== Onglet Prospection : écrire et envoyer un e-mail =====
+         Les contacts viennent des lots (nom + handle Instagram, dédoublés).
+         L'appli ne connaît pas leurs adresses e-mail : c'est l'utilisateur
+         qui saisit l'adresse du destinataire à chaque envoi. L'envoi part
+         par Apps Script (Gmail du compte), un seul e-mail à la fois, après
+         confirmation avec le destinataire et le message affichés. Rien ne
+         part tout seul : chaque envoi est un geste de l'utilisateur. */
+      var prospectFilter = "";
+      var selectedProspect = null; // handle du contact sélectionné
+
+      function allContacts() {
+        var seen = {};
+        var list = [];
+        Object.keys(LOTS).sort().forEach(function (dateKey) {
+          ["ent", "art"].forEach(function (kind) {
+            (LOTS[dateKey][kind] || []).forEach(function (c) {
+              if (seen[c.h]) return;
+              seen[c.h] = true;
+              list.push({ n: c.n, h: c.h, kind: kind, first: dateKey });
+            });
+          });
+        });
+        return list;
+      }
+      function renderProspect() {
+        var q = prospectFilter.toLowerCase();
+        var contacts = allContacts().filter(function (c) {
+          return !q || c.n.toLowerCase().indexOf(q) !== -1 || c.h.toLowerCase().indexOf(q) !== -1;
+        });
+        var sel = null;
+        if (selectedProspect) {
+          allContacts().forEach(function (c) { if (c.h === selectedProspect) sel = c; });
+        }
+        var html = '<input class="searchinput" id="prospectSearch" type="search" placeholder="Rechercher un contact…" value="' + esc(prospectFilter) + '" />';
+        html += '<div class="list" style="margin-top:12px">';
+        if (!contacts.length) {
+          html += '<div class="offday"><p class="big">Aucun contact</p><p>Aucun contact ne correspond à cette recherche.</p></div>';
+        }
+        contacts.forEach(function (c) {
+          html += '<div class="contact contact-row' + (sel && sel.h === c.h ? " sel" : "") + '" data-prospect="' + esc(c.h) + '">' +
+            '<span class="c-name">' + esc(c.n) + ' <span class="c-handle">' + esc(c.h) + "</span></span>" +
+            '<span class="catchip" style="--cat:var(--' + (c.kind === "ent" ? "prosp" : "contacts") + ')">' + (c.kind === "ent" ? "Entreprise" : "Artiste") + "</span></div>";
+        });
+        html += "</div>";
+        if (sel) {
+          html += '<div class="compose"><h3>Écrire à ' + esc(sel.n) + '</h3>' +
+            '<p class="c-sub">' + esc(sel.h) + " — envoi par e-mail depuis ton compte Gmail.</p>" +
+            '<label for="mailTo">Adresse e-mail du destinataire</label>' +
+            '<input id="mailTo" type="email" required placeholder="ex. contact@entreprise.fr" />' +
+            '<label for="mailSubject">Objet</label>' +
+            '<input id="mailSubject" type="text" maxlength="120" placeholder="ex. Kerro Air — collaboration photo / vidéo" />' +
+            '<label for="mailBody">Message</label>' +
+            '<textarea id="mailBody" maxlength="4000" placeholder="Écris ton message ici…"></textarea>' +
+            (CONFIG.emailSendingEnabled ? "" : '<div class="sendwarn">Envoi par e-mail pas encore activé côté serveur : la fonction d\u2019envoi doit d\u2019abord être ajoutée dans ton Apps Script. Ton message est prêt, il partira dès que ce sera branché.</div>') +
+            '<div class="sendrow"><button class="btn primary" id="mailSend">Envoyer par e-mail</button></div></div>';
+        }
+        if (sentMails.length) {
+          html += '<div class="sendlog"><h2 class="section-title">E-mails envoyés</h2>';
+          sentMails.slice(-10).reverse().forEach(function (m) {
+            var d = new Date(m.at);
+            html += '<div class="logrow"><span>' + esc(m.name) + " — " + esc(m.subject || "(sans objet)") + "</span><span>" + d.getDate() + "/" + (d.getMonth() + 1) + "</span></div>";
+          });
+          html += "</div>";
+        }
+        $("content").innerHTML = html;
+        var search = $("prospectSearch");
+        search.addEventListener("input", function () {
+          prospectFilter = search.value;
+          var pos = search.selectionStart;
+          renderProspect();
+          var s2 = $("prospectSearch");
+          s2.focus();
+          s2.setSelectionRange(pos, pos);
+        });
+        var rows = $("content").querySelectorAll("[data-prospect]");
+        for (var i = 0; i < rows.length; i++) {
+          rows[i].addEventListener("click", function () {
+            selectedProspect = this.getAttribute("data-prospect");
+            renderProspect();
+            var to = $("mailTo");
+            if (to) to.focus();
+          });
+        }
+        var sendBtn = $("mailSend");
+        if (sendBtn) sendBtn.addEventListener("click", function () { sendProspectMail(sel); });
+      }
+      function sendProspectMail(sel) {
+        if (!sel) return;
+        var to = $("mailTo").value.trim();
+        var subject = $("mailSubject").value.trim();
+        var body = $("mailBody").value.trim();
+        if (!to || to.indexOf("@") === -1) { window.alert("Indique l'adresse e-mail du destinataire."); return; }
+        if (!body) { window.alert("Écris ton message avant d'envoyer."); return; }
+        if (!window.confirm("Envoyer cet e-mail à " + to + " ?\n\nObjet : " + (subject || "(sans objet)") + "\n\n" + body.slice(0, 300))) return;
+        if (!CONFIG.emailSendingEnabled) {
+          window.alert("L'envoi n'est pas encore branché côté serveur. Je l'active dans ton Apps Script, puis tu pourras envoyer.");
+          return;
+        }
+        sendBtnBusy(true);
+        fetch(CONFIG.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "sendMail", to: to, name: sel.n, subject: subject, body: body, sentAt: Date.now() })
+        }).then(function () {
+          sentMails.push({ to: to, name: sel.n, subject: subject, at: Date.now() });
+          if (sentMails.length > 50) sentMails = sentMails.slice(-50);
+          markDirty();
+          window.alert("E-mail envoyé à " + to + ". Vérifie dans tes e-mails envoyés.");
+          renderProspect();
+        }).catch(function () {
+          window.alert("L'envoi a échoué (hors ligne ?). Réessaie quand tu es connecté.");
+        }).finally(function () { sendBtnBusy(false); });
+        function sendBtnBusy(busy) {
+          var b = $("mailSend");
+          if (b) b.disabled = busy;
+        }
+      }
+
       var celebrated = {};
       function afterToggle(dateKey) {
         markDirty();
@@ -1894,12 +2043,15 @@
       function syncSeg() {
         $("segDay").className = viewMode === "day" ? "on" : "";
         $("segWeek").className = viewMode === "week" ? "on" : "";
+        $("segProspect").className = viewMode === "prospect" ? "on" : "";
       }
       function render() {
         saveState();
         renderHeader();
         renderNav();
-        if (viewMode === "day") renderDay(); else renderWeek();
+        if (viewMode === "day") renderDay();
+        else if (viewMode === "week") renderWeek();
+        else renderProspect();
         renderReminders();
       }
 
@@ -1908,6 +2060,7 @@
       $("todayBtn").addEventListener("click", function () { viewDate = new Date(today); viewMode = "day"; syncSeg(); render(); });
       $("segDay").addEventListener("click", function () { viewMode = "day"; syncSeg(); render(); });
       $("segWeek").addEventListener("click", function () { viewMode = "week"; syncSeg(); render(); });
+      $("segProspect").addEventListener("click", function () { viewMode = "prospect"; syncSeg(); render(); });
       $("resetDay").addEventListener("click", function () {
         var key = iso(viewDate);
         Object.keys(checked).forEach(function (k) { if (k.indexOf(key + "|") === 0) delete checked[k]; });
