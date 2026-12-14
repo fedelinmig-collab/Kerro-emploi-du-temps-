@@ -115,6 +115,7 @@
       .weekstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
       .daychip {
         min-height: 56px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+        border-top: 3px solid var(--day, var(--line));
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         padding: 6px 2px;
       }
@@ -269,13 +270,13 @@
       .cal-corner { border-bottom: 1px solid var(--line); }
       .cal-dayhead {
         text-align: center; padding: 10px 2px 8px; border-bottom: 1px solid var(--line);
-        border-left: 1px solid var(--line); cursor: pointer; background: var(--card);
+        border-left: 1px solid var(--line); border-top: 3px solid var(--day, var(--line));
+        cursor: pointer; background: var(--card);
       }
       .cal-dayhead .cd-dow { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
-      .cal-dayhead .cd-num { display: block; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+      .cal-dayhead .cd-num { display: block; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 1.05rem; line-height: 1.2; color: var(--day, var(--ink)); }
       .cal-dayhead .cd-count { display: block; font-size: 0.68rem; font-weight: 800; color: var(--ink-2); margin-top: 2px; }
-      .cal-dayhead.today { background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
-      .cal-dayhead.today .cd-num { color: var(--brand); }
+      .cal-dayhead.today { background: color-mix(in srgb, var(--day) 14%, var(--card)); }
       .cal-times { position: relative; }
       .cal-times span {
         position: absolute; right: 6px; transform: translateY(-50%);
@@ -283,10 +284,11 @@
       }
       .cal-col {
         position: relative; border-left: 1px solid var(--line);
-        background: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, var(--line) 55px, var(--line) 56px);
+        background-color: color-mix(in srgb, var(--day) 5%, transparent);
+        background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, var(--line) 55px, var(--line) 56px);
       }
-      .cal-col.today { background-color: color-mix(in srgb, var(--brand) 5%, transparent); }
-      .cal-col.off { background: var(--card-2); }
+      .cal-col.today { background-color: color-mix(in srgb, var(--day) 13%, transparent); }
+      .cal-col.off { background-image: none; background-color: color-mix(in srgb, var(--day) 9%, var(--card-2)); }
       .cal-col.off .cal-off {
         position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
         font-size: 0.72rem; font-weight: 800; color: var(--ink-3); writing-mode: vertical-rl;
@@ -1574,6 +1576,10 @@
         return null;
       }
 
+      /* Une couleur par jour (index = getDay() : 0 dimanche … 6 samedi),
+         pour différencier les jours dans la semaine et dans la bande de jours. */
+      var DAYCOLORS = ["#6b7fa3", "#6d4bd8", "#0091ff", "#f76b15", "#e5484d", "#30a46c", "#b08900"];
+
       /* ===== Construction des éléments d'une journée =====
          Renvoie la liste des blocs : template + lots de campagne orphelins. */
       function dayItems(date) {
@@ -1697,7 +1703,7 @@
           var p = dayProgress(d);
           var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
           var cls = "daychip" + (k === iso(viewDate) ? " sel" : "") + (i >= 5 ? " off" : "");
-          html += '<button class="' + cls + '" data-date="' + k + '" role="tab" aria-selected="' + (k === iso(viewDate)) + '">' +
+          html += '<button class="' + cls + '" data-date="' + k + '" style="--day:' + DAYCOLORS[d.getDay()] + '" role="tab" aria-selected="' + (k === iso(viewDate)) + '">' +
             '<span class="dow">' + DOW3[d.getDay()] + '</span><span class="dnum">' + d.getDate() + "</span>" +
             (p.total ? '<span class="mini"><i style="width:' + pct + '%"></i></span>' : '<span class="mini"></span>') +
             "</button>";
@@ -1934,7 +1940,7 @@
           var d = addDays(mon, i);
           var key = iso(d);
           var p = dayProgress(d);
-          html += '<button class="cal-dayhead' + (key === todayISO ? " today" : "") + '" data-date="' + key + '">' +
+          html += '<button class="cal-dayhead' + (key === todayISO ? " today" : "") + '" data-date="' + key + '" style="--day:' + DAYCOLORS[d.getDay()] + '">' +
             '<span class="cd-dow">' + DOW3[d.getDay()] + '</span>' +
             '<span class="cd-num">' + d.getDate() + '</span>' +
             '<span class="cd-count">' + (p.total ? p.done + "/" + p.total : "Off") + "</span></button>";
@@ -1949,7 +1955,7 @@
           var k = iso(dd);
           var items = dayItems(dd).filter(function (it) { return !it.orphan; });
           var isOff = j >= 5;
-          html += '<div class="cal-col' + (k === todayISO ? " today" : "") + (isOff ? " off" : "") + '" data-date="' + k + '">';
+          html += '<div class="cal-col' + (k === todayISO ? " today" : "") + (isOff ? " off" : "") + '" data-date="' + k + '" style="--day:' + DAYCOLORS[dd.getDay()] + '">';
           if (isOff) {
             html += '<div class="cal-off">Week-end off</div>';
           } else {
