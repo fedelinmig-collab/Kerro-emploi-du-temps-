@@ -215,7 +215,7 @@
       .compose h3 { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.02rem; margin: 0 0 4px; }
       .compose .c-sub { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin: 0 0 10px; }
       .compose label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink-2); margin: 10px 0 4px; }
-      .compose input, .compose textarea {
+      .compose input, .compose select, .compose textarea {
         width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
         background: var(--card-2); color: var(--ink); font: inherit; font-weight: 600; padding: 8px 12px;
       }
@@ -307,6 +307,53 @@
       .cal-block .cb-time { display: block; font-size: 0.64rem; font-weight: 800; color: var(--cat); white-space: nowrap; }
       .cal-block .cb-title { display: block; font-size: 0.72rem; font-weight: 800; line-height: 1.25; }
       .calhint { margin-top: 10px; color: var(--ink-3); font-size: 0.85rem; font-weight: 600; text-align: center; }
+
+      /* ---------- Vue mois ---------- */
+      .monthgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 16px; }
+      .mhead {
+        text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em;
+        text-transform: uppercase; color: var(--ink-3); padding: 4px 0;
+      }
+      .mday {
+        min-height: 84px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+        border-top: 3px solid var(--day, var(--line)); padding: 7px 6px;
+        display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left;
+      }
+      .mday.other { opacity: 0.35; }
+      .mday.off { background: var(--card-2); }
+      .mday.today { outline: 2px solid var(--brand); outline-offset: -2px; }
+      .mday .md-num { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 0.95rem; color: var(--day, var(--ink)); line-height: 1; }
+      .mday .md-dots { display: flex; flex-wrap: wrap; gap: 3px; min-height: 8px; }
+      .mday .md-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--cat); display: block; }
+      .mday .md-count { font-size: 0.68rem; font-weight: 800; color: var(--ink-2); margin-top: auto; }
+
+      /* ---------- Données serveur v3 (stats, alertes, météo, matériel, suggestions, Agenda) ---------- */
+      #alertsBar:not(:empty) { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+      .alertbar { border-radius: 14px; padding: 10px 12px; font-size: 0.9rem; font-weight: 700; line-height: 1.45; }
+      .alertbar.warn { background: #fff4e0; border: 1px solid #f5d9a0; color: #7a5200; }
+      .alertbar.bad { background: #fdecec; border: 1px solid #f3c2c2; color: #8f1d1d; }
+      .alert-hide { align-self: flex-end; font-size: 0.82rem; font-weight: 800; color: var(--ink-3); padding: 4px 8px; }
+      .meteoline { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 0.88rem; font-weight: 700; color: var(--ink-2); }
+      .weekstats { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px; }
+      .weekstats .ws-title { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+      .weekstats .ws-line { font-size: 0.9rem; font-weight: 700; color: var(--ink-2); line-height: 1.5; }
+      .gear { margin-top: 8px; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); }
+      .gear summary { cursor: pointer; font-weight: 800; color: var(--prod); }
+      .gear-list { margin-top: 4px; line-height: 1.55; }
+      .ext-event { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px; }
+      .ext-event .ext-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .ext-event .ext-time { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 0.86rem; color: var(--brand); white-space: nowrap; }
+      .ext-event .ext-title { font-weight: 800; font-size: 1rem; line-height: 1.25; }
+      .ext-pill { flex: 0 0 auto; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--brand); color: #fff; padding: 3px 9px; border-radius: 999px; }
+      .sugg-sub { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin: -6px 0 10px; }
+      .sugg { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 10px; }
+      .sugg .s-date { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; font-size: 0.84rem; color: var(--brand); }
+      .sugg .s-title { font-weight: 800; font-size: 1rem; margin-top: 2px; }
+      .sugg .s-from { color: var(--ink-2); font-size: 0.86rem; font-weight: 600; margin-top: 2px; }
+      .sugg .s-ext { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin-top: 6px; line-height: 1.45; }
+      .sugg-actions { display: flex; gap: 10px; margin-top: 10px; }
+      .sugg-actions .btn { flex: 1 1 0; }
+      .btn.small { min-height: 38px; padding: 0 12px; font-size: 0.85rem; }
       .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
       .task.open .lot { display: block; }
       .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
@@ -431,8 +478,11 @@
       <div class="seg" role="tablist" aria-label="Vue">
         <button id="segDay" class="on">Journée</button>
         <button id="segWeek">Semaine</button>
+        <button id="segMonth">Mois</button>
         <button id="segProspect">Prospection</button>
       </div>
+
+      <div id="alertsBar"></div>
 
       <main id="content"></main>
 
@@ -506,9 +556,9 @@
          uniquement (localStorage), sans aucune erreur. */
       var CONFIG = {
         appsScriptUrl: "https://script.google.com/macros/s/AKfycbxsARfpNbruQR3k2qzGWQhOwSC3Qtk6IKQYCjemCFc_g7UKJuHuNr-LYIsdTP0yALfjJA/exec",
-        /* Envoi d'e-mails : false tant que la fonction sendMail n'est pas
-           ajoutée côté Apps Script. Passer à true une fois le serveur prêt. */
-        emailSendingEnabled: false
+        /* Envoi d'e-mails : true, le serveur v3 est déployé et la fonction
+           sendMail est en ligne (Version 3, 2026-12-14). */
+        emailSendingEnabled: true
       };
 
       /* ===== Données : semaine type (lun.–ven.) issue de son agenda =====
@@ -1370,6 +1420,21 @@
       var STORE_KEY = "emploi-du-temps-autonome:v1";
       var storeOK = false;
 
+      /* ===== Données enrichies du serveur (Apps Script v3) =====
+         Remplies par pullState() depuis le doGet (champs lots, templates,
+         meteo, stats, alerts, gear, calendarEvents, suggestions).
+         Tout est facultatif : si le serveur est encore en v2, ces champs
+         sont absents et l'appli se comporte comme avant, sans rien
+         afficher en plus. La dernière réponse est gardée en cache local
+         pour réafficher ces données même hors ligne. */
+      var serverData = { lots: null, templates: null, meteo: null, stats: null, alerts: null, gear: null, calendarEvents: null, suggestions: null };
+      var serverLots = null; // lots du serveur regroupés par date (même forme que LOTS)
+      var ignoredSuggestions = []; // clés des suggestions masquées (localStorage)
+      var currentSuggestions = []; // suggestions visibles au rendu courant (onglet Prospection)
+      var SERVER_CACHE_KEY = STORE_KEY + ":server";
+      var IGNORED_SUGG_KEY = STORE_KEY + ":ignored-suggestions";
+      var ALERTS_HIDE_KEY = STORE_KEY + ":alerts-hidden";
+
       /* Semaine ISO 8601 d'une date, ex. "2026-W51" (lundi = jour 1). */
       function isoWeekKey(d) {
         var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -1438,6 +1503,17 @@
           if (data && data.week) stateWeek = data.week;
           if (data && data.updatedAt) stateUpdatedAt = data.updatedAt;
         } catch (e) { /* données illisibles : on repart de zéro */ }
+        // Cache des données serveur v3 et suggestions ignorées : l'appli
+        // les réaffiche même hors ligne, en attendant le prochain pullState.
+        try {
+          var srv = window.localStorage.getItem(SERVER_CACHE_KEY);
+          if (srv) { var sd = JSON.parse(srv); if (sd && typeof sd === "object") serverData = sd; }
+        } catch (e) { /* pas de cache : rien à afficher */ }
+        try {
+          var ign = window.localStorage.getItem(IGNORED_SUGG_KEY);
+          if (ign) { var arr = JSON.parse(ign); if (Array.isArray(arr)) ignoredSuggestions = arr; }
+        } catch (e) { /* pas de liste : rien à masquer */ }
+        rebuildServerLots();
       }
 
       /* ===== Synchronisation Google Apps Script =====
@@ -1505,6 +1581,7 @@
         fetch(CONFIG.appsScriptUrl, { method: "GET" })
           .then(function (r) { return r.json(); })
           .then(function (data) {
+            var serverChanged = applyServerData(data);
             var remote = data && data.state;
             if (remote && remote.updatedAt > stateUpdatedAt) {
               checked = remote.checked || {};
@@ -1516,6 +1593,12 @@
               stateUpdatedAt = remote.updatedAt;
               applyWeeklyReset();
               saveState();
+              render();
+              setSync("ok", "Synchronisé");
+            } else if (serverChanged) {
+              // L'état n'a pas bougé, mais le serveur v3 a renvoyé de
+              // nouvelles données enrichies (lots, stats, météo…) : on
+              // réaffiche pour les faire apparaître.
               render();
               setSync("ok", "Synchronisé");
             } else if (stateUpdatedAt > 0 && (!remote || remote.updatedAt < stateUpdatedAt)) {
@@ -1530,6 +1613,245 @@
       window.addEventListener("online", function () { if (pushPending) pushState(); else pullState(); });
       window.addEventListener("offline", function () { setSync("off", "Hors ligne, sauvegarde locale"); });
 
+      /* ===== Données enrichies du serveur v3 (lecture seule) ===== */
+
+      /* Mémorise les champs enrichis du doGet v3 (lots, templates, meteo,
+         stats, alerts, gear, calendarEvents, suggestions). Absents avec
+         un serveur v2 : on garde les valeurs précédentes (ou null) et
+         rien ne s'affiche. Renvoie true si au moins un champ a changé,
+         pour relancer le rendu. */
+      function applyServerData(data) {
+        if (!data || typeof data !== "object") return false;
+        var changed = false;
+        ["lots", "templates", "meteo", "stats", "alerts", "gear", "calendarEvents", "suggestions"].forEach(function (f) {
+          if (data[f] === undefined) return;
+          if (JSON.stringify(data[f]) !== JSON.stringify(serverData[f])) {
+            serverData[f] = data[f];
+            changed = true;
+          }
+        });
+        if (changed) {
+          rebuildServerLots();
+          saveServerCache();
+        }
+        return changed;
+      }
+      function saveServerCache() {
+        if (!storeOK) return;
+        try { window.localStorage.setItem(SERVER_CACHE_KEY, JSON.stringify(serverData)); } catch (e) { /* cache indisponible, pas grave */ }
+      }
+
+      /* Regroupe les lots plats du serveur ({date, nom, handle, type})
+         par date, dans la même forme que LOTS : {date: {ent: [{n, h}],
+         art: [{n, h}]}}. Le serveur gagne pour une date donnée ; sans
+         lots du serveur, on garde les lots codés en dur. */
+      function rebuildServerLots() {
+        serverLots = null;
+        var raw = serverData.lots;
+        if (!Array.isArray(raw) || !raw.length) return;
+        var grouped = {};
+        raw.forEach(function (r) {
+          if (!r || !r.date || !r.nom) return;
+          var d = String(r.date);
+          if (!grouped[d]) grouped[d] = { ent: [], art: [] };
+          var kind = String(r.type || "").toLowerCase().indexOf("art") !== -1 ? "art" : "ent";
+          var h = String(r.handle || "");
+          if (h && h.charAt(0) !== "@") h = "@" + h;
+          grouped[d][kind].push({ n: String(r.nom), h: h });
+        });
+        if (Object.keys(grouped).length) serverLots = grouped;
+      }
+      function lotsFor(dateKey) {
+        if (serverLots && serverLots[dateKey]) return serverLots[dateKey];
+        return LOTS[dateKey] || null;
+      }
+      function allLotDates() {
+        var keys = {};
+        Object.keys(LOTS).forEach(function (k) { keys[k] = true; });
+        if (serverLots) Object.keys(serverLots).forEach(function (k) { keys[k] = true; });
+        return Object.keys(keys).sort();
+      }
+
+      function meteoFor(dateKey) {
+        var list = serverData.meteo;
+        if (!Array.isArray(list)) return null;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && String(list[i].date) === dateKey) return list[i];
+        }
+        return null;
+      }
+      /* "08:32" -> "8h32" */
+      function frHour(hhmm) {
+        var p = String(hhmm || "").split(":");
+        if (p.length < 2) return String(hhmm || "");
+        return (+p[0]) + "h" + (p[1] || "00");
+      }
+      /* Minutes -> "3 h 30" / "45 min" */
+      function fmtHours(min) {
+        min = +min || 0;
+        if (min < 60) return min + " min";
+        var h = Math.floor(min / 60), m = min % 60;
+        return h + " h" + (m ? " " + pad(m) : "");
+      }
+      /* Matériel d'un bloc de tournage. Le serveur indexe par identifiant
+         de bloc ; on essaie aussi la clé "date|id" pour les versions
+         futures du serveur. */
+      function gearForBlock(dateKey, item) {
+        if (!item || item.cat !== "prod") return null;
+        var g = serverData.gear;
+        if (!g || typeof g !== "object") return null;
+        var list = g[dateKey + "|" + item.id] || g[item.id];
+        return Array.isArray(list) && list.length ? list : null;
+      }
+
+      /* Bandeau d'alertes en haut du contenu. "Masquer" mémorise la
+         liste exacte des alertes : elles ne reviennent que si le
+         serveur en renvoie d'autres. */
+      function alertsSignature(list) {
+        return list.map(function (a) { return (a.type || "") + "|" + (a.message || ""); }).join("§");
+      }
+      function renderAlerts() {
+        var bar = $("alertsBar");
+        if (!bar) return;
+        var list = Array.isArray(serverData.alerts) ? serverData.alerts : [];
+        if (!list.length) { bar.innerHTML = ""; return; }
+        var sig = alertsSignature(list);
+        var hidden = "";
+        try { hidden = window.localStorage.getItem(ALERTS_HIDE_KEY) || ""; } catch (e) { /* stockage indisponible */ }
+        if (hidden === sig) { bar.innerHTML = ""; return; }
+        var html = "";
+        list.forEach(function (a) {
+          var cls = a.type === "chevauchement" ? "bad" : "warn";
+          html += '<div class="alertbar ' + cls + '" role="alert">' + esc(String(a.message || "")) + "</div>";
+        });
+        html += '<button class="alert-hide" id="alertsHide">Masquer ces alertes</button>';
+        bar.innerHTML = html;
+        $("alertsHide").addEventListener("click", function () {
+          try { window.localStorage.setItem(ALERTS_HIDE_KEY, sig); } catch (e) { /* stockage indisponible */ }
+          renderAlerts();
+        });
+      }
+
+      /* Section "Ta semaine" (vue journée) depuis serverData.stats.
+         Rien si le serveur est en v2 ou si les stats sont vides. */
+      function weekStatsHtml() {
+        var st = serverData.stats;
+        if (!st || typeof st !== "object") return "";
+        var names = { prospection: "Prospection", tournage: "Tournage", youtube: "YouTube", dev: "Développement", contacts: "Contacts", sport: "Sport", pause: "Pause" };
+        var parts = [];
+        if (typeof st.done === "number" && typeof st.total === "number" && st.total > 0) {
+          parts.push(st.done + "/" + st.total + " blocs bouclés" + (typeof st.pct === "number" ? " (" + st.pct + " %)" : ""));
+        }
+        if (typeof st.sportDone === "number") parts.push("Sport " + st.sportDone + "/" + (st.sportGoal || 4));
+        if (typeof st.streak === "number" && st.streak > 0) parts.push("Série : " + st.streak + " jour" + (st.streak > 1 ? "s" : "") + " bouclé" + (st.streak > 1 ? "s" : ""));
+        var cats = [];
+        if (st.minutesByCat && typeof st.minutesByCat === "object") {
+          Object.keys(st.minutesByCat).forEach(function (c) {
+            var m = st.minutesByCat[c];
+            if (m > 0) cats.push((names[c] || c) + " " + fmtHours(m));
+          });
+        }
+        if (!parts.length && !cats.length) return "";
+        var html = '<div class="weekstats"><div class="ws-title">Ta semaine</div>';
+        if (parts.length) html += '<div class="ws-line">' + parts.map(function (p) { return esc(p); }).join(" · ") + "</div>";
+        if (cats.length) html += '<div class="ws-line">Temps coché : ' + cats.map(function (c) { return esc(c); }).join(" · ") + "</div>";
+        return html + "</div>";
+      }
+
+      /* Petite ligne météo en haut de la vue journée, seulement les jours
+         avec un bloc de tournage et seulement si le serveur a la météo. */
+      function meteoLineHtml(dateKey, items) {
+        var hasProd = items.some(function (it) { return it.cat === "prod" && !it.orphan; });
+        if (!hasProd) return "";
+        var m = meteoFor(dateKey);
+        if (!m) return "";
+        var parts = [];
+        if (m.pluie !== "" && m.pluie != null) parts.push("Pluie " + m.pluie + " %");
+        if (m.lever) parts.push("lever " + frHour(m.lever));
+        if (m.coucher) parts.push("coucher " + frHour(m.coucher));
+        if (!parts.length) return "";
+        return '<div class="meteoline">Météo Nantes — ' + parts.map(function (p) { return esc(p); }).join(" · ") + "</div>";
+      }
+
+      /* Rendez-vous Google Agenda qui ne viennent pas d'un bloc
+         (champ calendarEvents du serveur). Style distinct, sans case. */
+      function calendarEventsHtml(dateKey) {
+        var list = serverData.calendarEvents;
+        if (!Array.isArray(list)) return "";
+        var evs = list.filter(function (ev) { return ev && String(ev.date) === dateKey; });
+        if (!evs.length) return "";
+        var html = '<h2 class="section-title">Sur ton Agenda</h2><div class="list">';
+        evs.forEach(function (ev) {
+          var s = ev.start ? new Date(ev.start) : null;
+          var e = ev.end ? new Date(ev.end) : null;
+          var time = "";
+          if (s && !isNaN(s.getTime())) time = pad(s.getHours()) + "h" + pad(s.getMinutes());
+          if (e && !isNaN(e.getTime())) time += " – " + pad(e.getHours()) + "h" + pad(e.getMinutes());
+          html += '<div class="ext-event"><div class="ext-top">' +
+            (time ? '<span class="ext-time">' + esc(time) + "</span>" : "") +
+            '<span class="ext-title">' + esc(String(ev.title || "(sans titre)")) + "</span></div>" +
+            '<span class="ext-pill">Agenda</span></div>';
+        });
+        return html + "</div>";
+      }
+
+      /* ===== Suggestions Gmail (onglet Prospection) ===== */
+      function suggestionKey(s) {
+        return [s.date || "", s.heure || "", s.titre || "", s.expediteur || ""].join("|");
+      }
+      /* Suggestions visibles : renvoyées par le serveur v3, moins celles
+         que Kerro a ignorées ou déjà ajoutées (masquées en local). */
+      function visibleSuggestions() {
+        var list = serverData.suggestions;
+        if (!Array.isArray(list)) return null; // serveur v2 : rien à afficher
+        return list.filter(function (s) {
+          return s && s.date && ignoredSuggestions.indexOf(suggestionKey(s)) === -1;
+        });
+      }
+      function suggDateLabel(s) {
+        var d = fromISO(String(s.date));
+        if (isNaN(d.getTime())) return String(s.date);
+        var label = DOW3[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+        if (s.heure) label += " · " + frHour(String(s.heure));
+        return label;
+      }
+      function ignoreSuggestionKey(k) {
+        if (ignoredSuggestions.indexOf(k) === -1) {
+          ignoredSuggestions.push(k);
+          try { window.localStorage.setItem(IGNORED_SUGG_KEY, JSON.stringify(ignoredSuggestions)); } catch (e) { /* stockage indisponible */ }
+        }
+      }
+      function ignoreSuggestion(s) {
+        if (!s) return;
+        ignoreSuggestionKey(suggestionKey(s));
+        renderProspect();
+      }
+      /* Ajoute la suggestion comme bloc dans la semaine modifiée
+         (customTemplate) : 1 h à partir de l'heure indiquée, catégorie
+         "Tournage / post-prod" si le titre parle de tournage, sinon
+         "Contacts / collabs". Comme toute édition de bloc, ça s'applique
+         au jour de la semaine (tous les mêmes jours), puis c'est
+         sauvegardé et synchronisé comme un ajout normal. */
+      function addSuggestion(s) {
+        if (!s || !s.date) return;
+        var d = fromISO(String(s.date));
+        if (isNaN(d.getTime())) { window.alert("Date de la suggestion illisible, impossible de l'ajouter."); return; }
+        var dow = d.getDay();
+        if (dow === 0 || dow === 6) { window.alert("Cette suggestion tombe un week-end (off) : elle ne peut pas rejoindre la semaine type."); return; }
+        var start = /^\d{1,2}:\d{2}$/.test(String(s.heure || "")) ? String(s.heure) : "09:00";
+        var endMin = mins(start) + 60;
+        if (endMin > 23 * 60 + 59) endMin = 23 * 60 + 59;
+        var end = pad(Math.floor(endMin / 60)) + ":" + pad(endMin % 60);
+        var cat = /tournage/i.test(String(s.titre || "")) ? "prod" : "contacts";
+        materializeTemplate();
+        if (!customTemplate[dow]) customTemplate[dow] = [];
+        customTemplate[dow].push({ id: newBlockId(), s: start, e: end, t: String(s.titre || "Rendez-vous"), cat: cat, lot: null, note: s.expediteur ? "Trouvé dans un e-mail de " + String(s.expediteur) + "." : null });
+        ignoreSuggestionKey(suggestionKey(s));
+        markDirty();
+        viewDate = d; viewMode = "day"; syncSeg();
+        render();
+      }
+
       /* ===== Utilitaires dates ===== */
       var DOW = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
       var DOW3 = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -1538,6 +1860,15 @@
       function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
       function fromISO(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
       function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+      function addMonths(d, n) {
+        var x = new Date(d);
+        var day = x.getDate();
+        x.setDate(1);
+        x.setMonth(x.getMonth() + n);
+        var last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
+        x.setDate(Math.min(day, last));
+        return x;
+      }
       function mondayOf(d) { var x = new Date(d); var shift = (x.getDay() + 6) % 7; return addDays(x, -shift); }
       function mins(hhmm) { var p = hhmm.split(":"); return (+p[0]) * 60 + (+p[1]); }
       function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -1546,7 +1877,7 @@
       var today = new Date(); today.setHours(0, 0, 0, 0);
       var todayISO = iso(today);
       var viewDate = new Date(today);
-      var viewMode = "day"; // "day" | "week" | "prospect"
+      var viewMode = "day"; // "day" | "week" | "month" | "prospect"
 
       /* ===== Semaine type modifiable dans l'appli =====
          Le modèle d'origine (TEMPLATE) ne change jamais dans le code.
@@ -1594,7 +1925,7 @@
         tpl.forEach(function (b, i) {
           items.push({ id: b.id || ("b" + dow + "-" + i), s: b.s, e: b.e, t: b.t, cat: b.cat, lot: b.lot || null, note: b.note || NOTES[key + "|" + b.t] || null });
         });
-        var lots = LOTS[key];
+        var lots = lotsFor(key);
         if (lots) {
           ["ent", "art"].forEach(function (kind) {
             if (!lots[kind] || !lots[kind].length) return;
@@ -1621,7 +1952,7 @@
       }
       function lotOf(dateKey, item) {
         if (!item.lot) return null;
-        var lots = LOTS[dateKey];
+        var lots = lotsFor(dateKey);
         return lots && lots[item.lot] ? lots[item.lot] : null;
       }
       function blockKey(dateKey, item) { return dateKey + "|" + item.id; }
@@ -1698,6 +2029,16 @@
       }
 
       function renderNav() {
+        if (viewMode === "month") {
+          $("navtitle").textContent = cap(MONTHS[viewDate.getMonth()]) + " " + viewDate.getFullYear();
+          $("weekstrip").style.display = "none";
+          $("prevDay").setAttribute("aria-label", "Mois précédent");
+          $("nextDay").setAttribute("aria-label", "Mois suivant");
+          return;
+        }
+        $("weekstrip").style.display = "";
+        $("prevDay").setAttribute("aria-label", "Jour précédent");
+        $("nextDay").setAttribute("aria-label", "Jour suivant");
         $("navtitle").textContent = cap(DOW[viewDate.getDay()]) + " " + viewDate.getDate() + " " + MONTHS[viewDate.getMonth()];
         var mon = mondayOf(viewDate);
         var html = "";
@@ -1742,7 +2083,13 @@
           if (isCurrent) html += '<span class="livechip">En cours</span>';
           if (lp) html += '<span class="lotcount">' + lp.done + "/" + lp.total + " DM cochés</span>";
           else if (it.lot) html += '<span class="lotcount">10 DM Instagram</span>';
-          html += "</div></div>";
+          html += "</div>";
+          var gear = gearForBlock(key, it);
+          if (gear) {
+            html += '<details class="gear"><summary>Matériel · ' + gear.length + ' articles</summary><div class="gear-list">' +
+              gear.map(function (g) { return esc(String(g)); }).join(", ") + "</div></details>";
+          }
+          html += "</div>";
           if (lot) html += '<button class="expandbtn" data-expand="' + bk + '" aria-expanded="' + !!openLots[bk] + '" aria-label="Voir le lot du jour">▾</button>';
           if (!it.orphan) html += '<button class="editbtn" data-edit="' + bk + '" data-blockid="' + it.id + '" aria-label="Modifier ce bloc">✎</button>';
           html += "</div>";
@@ -1778,6 +2125,8 @@
         lastAnimatedDayKey = key;
         var listCls = animIn ? "list anim-in" : "list";
         var html = "";
+        html += meteoLineHtml(key, items);
+        html += weekStatsHtml();
         if (!timed.length) {
           html += '<div class="offday"><p class="big">' + (viewDate.getDay() === 6 ? "Samedi off" : "Dimanche off") + '</p>' +
             "<p>Pas de prospection, pas de tournage, pas de montage.<br>Recharge les batteries — la semaine reprend lundi.</p></div>";
@@ -1795,6 +2144,7 @@
           orphans.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
           html += "</div>";
         }
+        html += calendarEventsHtml(key);
         $("content").innerHTML = html;
         bindDayEvents(key, items);
       }
@@ -1991,6 +2341,46 @@
         }
       }
 
+      /* ===== Vue mois : grille 7 colonnes, semaine de lundi à dimanche.
+         Les jours hors mois complètent les semaines (grisés). Chaque jour
+         montre son numéro, une pastille par bloc (couleur de sa catégorie)
+         et le compteur « X/Y bouclés ». Week-end grisé (aucun bloc).
+         Toucher un jour ouvre la journée en détail. */
+      function renderMonth() {
+        var first = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+        var start = addDays(first, -((first.getDay() + 6) % 7)); // lundi de la 1re semaine
+        var heads = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+        var html = '<div class="monthgrid" role="grid" aria-label="Vue mois">';
+        for (var h = 0; h < 7; h++) html += '<div class="mhead" role="columnheader">' + heads[h] + "</div>";
+        for (var i = 0; i < 42; i++) {
+          var d = addDays(start, i);
+          var key = iso(d);
+          var inMonth = d.getMonth() === viewDate.getMonth();
+          var dow = d.getDay();
+          var isOff = dow === 0 || dow === 6;
+          var items = inMonth ? dayItems(d).filter(function (it) { return !it.orphan; }) : [];
+          var p = inMonth ? dayProgress(d) : { done: 0, total: 0 };
+          var cls = "mday" + (inMonth ? "" : " other") + (isOff ? " off" : "") + (key === todayISO ? " today" : "");
+          html += '<button class="' + cls + '" data-date="' + key + '" style="--day:' + DAYCOLORS[dow] + '" role="gridcell" aria-label="' + cap(DOW[dow]) + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + '">' +
+            '<span class="md-num">' + d.getDate() + "</span>";
+          if (items.length) {
+            html += '<span class="md-dots">' + items.map(function (it) { return '<i style="--cat:var(--' + it.cat + ')"></i>'; }).join("") + "</span>";
+            html += '<span class="md-count">' + p.done + "/" + p.total + " bouclés</span>";
+          }
+          html += "</button>";
+        }
+        html += "</div>";
+        html += '<p class="calhint">Touche un jour pour ouvrir la journée.</p>';
+        $("content").innerHTML = html;
+        var cells = $("content").querySelectorAll(".mday");
+        for (var j = 0; j < cells.length; j++) {
+          cells[j].addEventListener("click", function () {
+            viewDate = fromISO(this.getAttribute("data-date"));
+            viewMode = "day"; syncSeg(); render();
+          });
+        }
+      }
+
       function renderReminders() {
         var html = "";
         REMINDERS.forEach(function (r) {
@@ -2026,9 +2416,11 @@
       function allContacts() {
         var seen = {};
         var list = [];
-        Object.keys(LOTS).sort().forEach(function (dateKey) {
+        allLotDates().forEach(function (dateKey) {
+          var lots = lotsFor(dateKey);
+          if (!lots) return;
           ["ent", "art"].forEach(function (kind) {
-            (LOTS[dateKey][kind] || []).forEach(function (c) {
+            (lots[kind] || []).forEach(function (c) {
               if (seen[c.h]) return;
               seen[c.h] = true;
               list.push({ n: c.n, h: c.h, kind: kind, first: dateKey });
@@ -2046,6 +2438,16 @@
         if (selectedProspect) {
           allContacts().forEach(function (c) { if (c.h === selectedProspect) sel = c; });
         }
+        // Modèles d'e-mails du serveur (onglet Modeles) : choisir un
+        // modèle pré-remplit l'objet et le message ci-dessous.
+        var templates = Array.isArray(serverData.templates) ? serverData.templates : [];
+        var tplHtml = "";
+        if (templates.length) {
+          tplHtml = '<label for="mailTemplate">Modèle d\u2019e-mail</label>' +
+            '<select id="mailTemplate"><option value="">Choisir un modèle…</option>' +
+            templates.map(function (t, i) { return '<option value="' + i + '">' + esc(String(t.nom || ("Modèle " + (i + 1)))) + "</option>"; }).join("") +
+            "</select>";
+        }
         var html = '<input class="searchinput" id="prospectSearch" type="search" placeholder="Rechercher un contact…" value="' + esc(prospectFilter) + '" />';
         html += '<div class="list" style="margin-top:12px">';
         if (!contacts.length) {
@@ -2062,12 +2464,34 @@
             '<p class="c-sub">' + esc(sel.h) + " — envoi par e-mail depuis ton compte Gmail.</p>" +
             '<label for="mailTo">Adresse e-mail du destinataire</label>' +
             '<input id="mailTo" type="email" required placeholder="ex. contact@entreprise.fr" />' +
+            tplHtml +
             '<label for="mailSubject">Objet</label>' +
             '<input id="mailSubject" type="text" maxlength="120" placeholder="ex. Kerro Air — collaboration photo / vidéo" />' +
             '<label for="mailBody">Message</label>' +
             '<textarea id="mailBody" maxlength="4000" placeholder="Écris ton message ici…"></textarea>' +
             (CONFIG.emailSendingEnabled ? "" : '<div class="sendwarn">Envoi par e-mail pas encore activé côté serveur : la fonction d\u2019envoi doit d\u2019abord être ajoutée dans ton Apps Script. Ton message est prêt, il partira dès que ce sera branché.</div>') +
             '<div class="sendrow"><button class="btn primary" id="mailSend">Envoyer par e-mail</button></div></div>';
+        }
+        // Suggestions trouvées dans Gmail (serveur v3) : rien n'est ajouté
+        // à l'agenda sans que Kerro appuie sur "Ajouter".
+        var sugg = visibleSuggestions();
+        if (sugg) {
+          currentSuggestions = sugg;
+          html += '<div class="suggwrap"><h2 class="section-title">Suggestions — trouvées dans tes e-mails</h2>' +
+            '<p class="sugg-sub">Rien n\u2019est ajouté à ton agenda sans ton feu vert.</p>';
+          if (!sugg.length) {
+            html += '<p class="sugg-sub">Aucune suggestion pour le moment.</p>';
+          }
+          sugg.forEach(function (s, i) {
+            html += '<div class="sugg">' +
+              '<div class="s-date">' + esc(suggDateLabel(s)) + '</div>' +
+              '<div class="s-title">' + esc(String(s.titre || "(sans titre)")) + '</div>' +
+              (s.expediteur ? '<div class="s-from">De : ' + esc(String(s.expediteur)) + "</div>" : "") +
+              (s.extrait ? '<div class="s-ext">' + esc(String(s.extrait).slice(0, 200)) + "</div>" : "") +
+              '<div class="sugg-actions"><button class="btn primary small" data-sugg-add="' + i + '">Ajouter à l\u2019agenda</button>' +
+              '<button class="btn ghost small" data-sugg-ignore="' + i + '">Ignorer</button></div></div>';
+          });
+          html += "</div>";
         }
         if (sentMails.length) {
           html += '<div class="sendlog"><h2 class="section-title">E-mails envoyés</h2>';
@@ -2098,6 +2522,17 @@
         }
         var sendBtn = $("mailSend");
         if (sendBtn) sendBtn.addEventListener("click", function () { sendProspectMail(sel); });
+        var tplSel = $("mailTemplate");
+        if (tplSel) tplSel.addEventListener("change", function () {
+          var t = templates[+tplSel.value];
+          if (!t) return;
+          $("mailSubject").value = t.objet || "";
+          $("mailBody").value = t.corps || "";
+        });
+        var adds = $("content").querySelectorAll("[data-sugg-add]");
+        for (var a = 0; a < adds.length; a++) adds[a].addEventListener("click", function () { addSuggestion(currentSuggestions[+this.getAttribute("data-sugg-add")]); });
+        var igns = $("content").querySelectorAll("[data-sugg-ignore]");
+        for (var g = 0; g < igns.length; g++) igns[g].addEventListener("click", function () { ignoreSuggestion(currentSuggestions[+this.getAttribute("data-sugg-ignore")]); });
       }
       function sendProspectMail(sel) {
         if (!sel) return;
@@ -2166,21 +2601,24 @@
       function syncSeg() {
         $("segDay").className = viewMode === "day" ? "on" : "";
         $("segWeek").className = viewMode === "week" ? "on" : "";
+        $("segMonth").className = viewMode === "month" ? "on" : "";
         $("segProspect").className = viewMode === "prospect" ? "on" : "";
       }
       function render() {
         saveState();
         renderHeader();
         renderNav();
+        renderAlerts();
         if (viewMode === "day") renderDay();
         else if (viewMode === "week") renderWeek();
+        else if (viewMode === "month") renderMonth();
         else renderProspect();
         renderReminders();
       }
 
       // Effet d'onde au toucher sur les boutons (ripple).
       document.addEventListener("pointerdown", function (ev) {
-        var el = ev.target.closest ? ev.target.closest(".btn, .navbtn, .daychip, .seg button, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig, .cal-dayhead, .cal-block") : null;
+        var el = ev.target.closest ? ev.target.closest(".btn, .navbtn, .daychip, .seg button, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig, .cal-dayhead, .cal-block, .mday") : null;
         if (!el) return;
         var rect = el.getBoundingClientRect();
         var size = Math.max(rect.width, rect.height) * 2;
@@ -2193,11 +2631,16 @@
         setTimeout(function () { rip.remove(); }, 550);
       });
 
-      $("prevDay").addEventListener("click", function () { viewDate = addDays(viewDate, -1); render(); });
-      $("nextDay").addEventListener("click", function () { viewDate = addDays(viewDate, 1); render(); });
-      $("todayBtn").addEventListener("click", function () { viewDate = new Date(today); viewMode = "day"; syncSeg(); render(); });
+      $("prevDay").addEventListener("click", function () { viewDate = viewMode === "month" ? addMonths(viewDate, -1) : addDays(viewDate, -1); render(); });
+      $("nextDay").addEventListener("click", function () { viewDate = viewMode === "month" ? addMonths(viewDate, 1) : addDays(viewDate, 1); render(); });
+      $("todayBtn").addEventListener("click", function () {
+        viewDate = new Date(today);
+        if (viewMode !== "month") { viewMode = "day"; syncSeg(); }
+        render();
+      });
       $("segDay").addEventListener("click", function () { viewMode = "day"; syncSeg(); render(); });
       $("segWeek").addEventListener("click", function () { viewMode = "week"; syncSeg(); render(); });
+      $("segMonth").addEventListener("click", function () { viewMode = "month"; syncSeg(); render(); });
       $("segProspect").addEventListener("click", function () { viewMode = "prospect"; syncSeg(); render(); });
       $("resetDay").addEventListener("click", function () {
         var key = iso(viewDate);
