@@ -175,6 +175,33 @@
         font-size: 1.05rem; color: var(--ink-3); transition: transform 0.2s;
       }
       .task.open .expandbtn { transform: rotate(180deg); }
+      .editbtn {
+        flex: 0 0 auto; min-width: 44px; min-height: 62px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; color: var(--ink-3);
+      }
+      .addbtn {
+        width: 100%; min-height: 48px; border-radius: 16px; border: 2px dashed var(--line);
+        color: var(--ink-2); font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-weight: 700; font-size: 0.95rem; margin-top: 10px;
+      }
+      .addbtn:active { border-color: var(--brand); color: var(--brand); }
+      dialog.dlg { border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink);
+        padding: 20px; width: min(92vw, 420px); box-shadow: var(--shadow); }
+      dialog.dlg::backdrop { background: rgba(0, 0, 0, 0.45); }
+      .dlg h3 { font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.1rem; margin: 0 0 4px; }
+      .dlg .dlg-sub { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; margin: 0 0 14px; }
+      .dlg label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--ink-2); margin: 12px 0 4px; }
+      .dlg input, .dlg select, .dlg textarea {
+        width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--card-2); color: var(--ink); font: inherit; font-weight: 600; padding: 8px 12px;
+      }
+      .dlg textarea { min-height: 64px; resize: vertical; }
+      .dlg .timerow { display: flex; gap: 10px; }
+      .dlg .timerow > div { flex: 1 1 0; min-width: 0; }
+      .dlg .dlg-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .dlg .dlg-actions .btn { flex: 1 1 0; }
+      .btn.danger { background: #fdecec; border: 1px solid #f3c2c2; color: #c92a2a; }
+      .btn.primary { background: var(--brand); color: #fff; }
       .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
       .task.open .lot { display: block; }
       .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
@@ -310,6 +337,7 @@
 
       <div class="actions">
         <button class="btn ghost" id="resetDay">Réinitialiser cette journée</button>
+        <button class="btn ghost" id="resetTemplate">Revenir à la semaine type d'origine</button>
       </div>
 
       <div class="legend" aria-label="Légende des couleurs">
@@ -325,6 +353,42 @@
       <p class="foot">Semaine type du lundi au vendredi — week-end off, sans prospection ni tournage ni montage. Temps pour toi dès 19h.</p>
     </div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <dialog class="dlg" id="blockDlg">
+      <form method="dialog" id="blockForm">
+        <h3 id="dlgTitle">Modifier le bloc</h3>
+        <p class="dlg-sub" id="dlgSub"></p>
+        <label for="dlgName">Titre du bloc</label>
+        <input id="dlgName" type="text" required maxlength="80" placeholder="Ex. Tournage / Interview" />
+        <div class="timerow">
+          <div>
+            <label for="dlgStart">Début</label>
+            <input id="dlgStart" type="time" required />
+          </div>
+          <div>
+            <label for="dlgEnd">Fin</label>
+            <input id="dlgEnd" type="time" required />
+          </div>
+        </div>
+        <label for="dlgCat">Catégorie</label>
+        <select id="dlgCat">
+          <option value="prosp">Prospection</option>
+          <option value="youtube">YouTube</option>
+          <option value="prod">Tournage / post-prod</option>
+          <option value="dev">Développement</option>
+          <option value="contacts">Contacts / collabs</option>
+          <option value="sport">Sport</option>
+          <option value="pause">Pause</option>
+        </select>
+        <label for="dlgNote">Note (facultatif)</label>
+        <textarea id="dlgNote" maxlength="300" placeholder="Précision affichée sous le titre"></textarea>
+        <div class="dlg-actions">
+          <button type="button" class="btn danger" id="dlgDelete">Supprimer</button>
+          <button type="button" class="btn ghost" id="dlgCancel">Annuler</button>
+          <button type="submit" class="btn primary">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
 
     <script>
       "use strict";
@@ -1189,6 +1253,7 @@
          local du navigateur et restaurée à la réouverture de l'appli. */
       var checked = {};   // clé -> true
       var openLots = {};  // clé bloc -> true
+      var customTemplate = null; // semaine type modifiée dans l'appli (null = modèle d'origine)
       var stateWeek = null;      // semaine ISO de l'état, ex. "2026-W51"
       var stateUpdatedAt = 0;    // horodatage ms de la dernière modification
 
@@ -1230,7 +1295,8 @@
       function statePayload() {
         return {
           week: stateWeek, updatedAt: stateUpdatedAt,
-          checked: checked, openLots: openLots, celebrated: celebrated
+          checked: checked, openLots: openLots, celebrated: celebrated,
+          customTemplate: customTemplate
         };
       }
       /* Sauvegarde locale immédiate (sans réseau). */
@@ -1257,6 +1323,7 @@
           if (data && data.checked) checked = data.checked;
           if (data && data.openLots) openLots = data.openLots;
           if (data && data.celebrated) celebrated = data.celebrated;
+          if (data && data.customTemplate) customTemplate = data.customTemplate;
           if (data && data.week) stateWeek = data.week;
           if (data && data.updatedAt) stateUpdatedAt = data.updatedAt;
         } catch (e) { /* données illisibles : on repart de zéro */ }
@@ -1332,6 +1399,7 @@
               checked = remote.checked || {};
               openLots = remote.openLots || {};
               celebrated = remote.celebrated || {};
+              customTemplate = remote.customTemplate || null;
               stateWeek = remote.week || stateWeek;
               stateUpdatedAt = remote.updatedAt;
               applyWeeklyReset();
@@ -1368,15 +1436,47 @@
       var viewDate = new Date(today);
       var viewMode = "day"; // "day" | "week"
 
+      /* ===== Semaine type modifiable dans l'appli =====
+         Le modèle d'origine (TEMPLATE) ne change jamais dans le code.
+         Dès que l'utilisateur modifie un bloc, on clone la semaine dans
+         customTemplate avec des identifiants stables : les cases cochées
+         restent attachées au bon bloc même si un bloc est ajouté ou
+         supprimé. customTemplate est sauvegardé et synchronisé comme
+         le reste de l'état. */
+      function newBlockId() {
+        return "blk-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1296).toString(36);
+      }
+      function materializeTemplate() {
+        if (customTemplate) return customTemplate;
+        customTemplate = {};
+        Object.keys(TEMPLATE).forEach(function (dow) {
+          customTemplate[dow] = TEMPLATE[dow].map(function (b, i) {
+            // On garde les identifiants historiques "b{dow}-{i}" : les cases
+            // déjà cochées restent attachées au bon bloc après la 1re édition.
+            return { id: "b" + dow + "-" + i, s: b.s, e: b.e, t: b.t, cat: b.cat, lot: b.lot || null, note: b.note || null };
+          });
+        });
+        return customTemplate;
+      }
+      function effectiveTemplate(dow) {
+        if (customTemplate && customTemplate[dow]) return customTemplate[dow];
+        return TEMPLATE[dow] || [];
+      }
+      function findBlock(dow, blockId) {
+        var tpl = effectiveTemplate(dow);
+        for (var i = 0; i < tpl.length; i++) if (tpl[i].id === blockId) return tpl[i];
+        return null;
+      }
+
       /* ===== Construction des éléments d'une journée =====
          Renvoie la liste des blocs : template + lots de campagne orphelins. */
       function dayItems(date) {
         var key = iso(date);
         var dow = date.getDay();
         var items = [];
-        var tpl = TEMPLATE[dow] || [];
+        var tpl = effectiveTemplate(dow);
         tpl.forEach(function (b, i) {
-          items.push({ id: "b" + dow + "-" + i, s: b.s, e: b.e, t: b.t, cat: b.cat, lot: b.lot || null, note: NOTES[key + "|" + b.t] || null });
+          items.push({ id: b.id || ("b" + dow + "-" + i), s: b.s, e: b.e, t: b.t, cat: b.cat, lot: b.lot || null, note: b.note || NOTES[key + "|" + b.t] || null });
         });
         var lots = LOTS[key];
         if (lots) {
@@ -1527,6 +1627,7 @@
           else if (it.lot) html += '<span class="lotcount">10 DM Instagram</span>';
           html += "</div></div>";
           if (lot) html += '<button class="expandbtn" data-expand="' + bk + '" aria-expanded="' + !!openLots[bk] + '" aria-label="Voir le lot du jour">▾</button>';
+          if (!it.orphan) html += '<button class="editbtn" data-edit="' + bk + '" data-blockid="' + it.id + '" aria-label="Modifier ce bloc">✎</button>';
           html += "</div>";
           if (lot) {
             html += '<div class="lot"><div class="lot-head"><span>Lot du jour — ' + lot.length + ' DM à envoyer</span>' +
@@ -1563,6 +1664,9 @@
           html += '<div class="list">';
           timed.forEach(function (it) { html += taskCard(key, it, isToday, curMin); });
           html += "</div>";
+        }
+        if (viewDate.getDay() >= 1 && viewDate.getDay() <= 5) {
+          html += '<button class="addbtn" id="addBlock">+ Ajouter un bloc</button>';
         }
         if (orphans.length) {
           html += '<h2 class="section-title">Campagne du jour</h2><div class="list">';
@@ -1619,7 +1723,93 @@
             afterToggle(key);
           });
         }
+        var edits = $("content").querySelectorAll("[data-edit]");
+        for (var n = 0; n < edits.length; n++) {
+          edits[n].addEventListener("click", function () {
+            openBlockEditor(key, this.getAttribute("data-blockid"));
+          });
+        }
+        var addBtn = $("addBlock");
+        if (addBtn) addBtn.addEventListener("click", function () { openBlockEditor(key, null); });
       }
+
+      /* ===== Édition des blocs =====
+         Modifier, ajouter ou supprimer un bloc change la semaine type
+         (tous les jours du même nom), pas juste une date. L'état est
+         sauvegardé et synchronisé comme les cases cochées. */
+      var editingDateKey = null;
+      var editingBlockId = null;
+
+      function openBlockEditor(dateKey, blockId) {
+        var date = fromISO(dateKey);
+        var dow = date.getDay();
+        editingDateKey = dateKey;
+        editingBlockId = blockId;
+        materializeTemplate();
+        var block = blockId ? findBlock(dow, blockId) : null;
+        $("dlgTitle").textContent = block ? "Modifier le bloc" : "Ajouter un bloc";
+        $("dlgSub").textContent = "Semaine type du " + DOW[dow] + " — la modification s'applique à tous les " + DOW[dow] + "s.";
+        $("dlgName").value = block ? block.t : "";
+        $("dlgStart").value = block ? block.s : "09:00";
+        $("dlgEnd").value = block ? block.e : "10:00";
+        $("dlgCat").value = block ? block.cat : "prod";
+        $("dlgNote").value = block ? (block.note || "") : "";
+        $("dlgDelete").style.display = block ? "" : "none";
+        var dlg = $("blockDlg");
+        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+      }
+      function closeBlockEditor() {
+        var dlg = $("blockDlg");
+        if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+      }
+      $("dlgCancel").addEventListener("click", function () { closeBlockEditor(); });
+      $("dlgDelete").addEventListener("click", function () {
+        if (!editingBlockId) return;
+        var date = fromISO(editingDateKey);
+        var dow = date.getDay();
+        var tpl = materializeTemplate();
+        var block = findBlock(dow, editingBlockId);
+        if (!block) { closeBlockEditor(); return; }
+        if (!window.confirm("Supprimer le bloc « " + block.t + " » de tous les " + DOW[dow] + "s ?")) return;
+        tpl[dow] = (tpl[dow] || []).filter(function (b) { return b.id !== editingBlockId; });
+        Object.keys(checked).forEach(function (k) {
+          if (k.indexOf(editingDateKey + "|" + editingBlockId) === 0) delete checked[k];
+        });
+        closeBlockEditor();
+        markDirty();
+        render();
+      });
+      $("blockForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var date = fromISO(editingDateKey);
+        var dow = date.getDay();
+        var name = $("dlgName").value.trim();
+        var s = $("dlgStart").value;
+        var e = $("dlgEnd").value;
+        var cat = $("dlgCat").value;
+        var note = $("dlgNote").value.trim();
+        if (!name || !s || !e) return;
+        if (mins(e) <= mins(s)) { window.alert("L'heure de fin doit être après l'heure de début."); return; }
+        var tpl = materializeTemplate();
+        if (!tpl[dow]) tpl[dow] = [];
+        if (editingBlockId) {
+          var block = findBlock(dow, editingBlockId);
+          if (!block) { closeBlockEditor(); return; }
+          block.t = name; block.s = s; block.e = e; block.cat = cat; block.note = note || null;
+        } else {
+          tpl[dow].push({ id: newBlockId(), s: s, e: e, t: name, cat: cat, lot: null, note: note || null });
+        }
+        closeBlockEditor();
+        markDirty();
+        render();
+      });
+      $("resetTemplate").addEventListener("click", function () {
+        if (!customTemplate) return;
+        if (!window.confirm("Revenir à la semaine type d'origine ? Tes blocs ajoutés ou modifiés seront perdus.")) return;
+        customTemplate = null;
+        markDirty();
+        render();
+      });
 
       function renderWeek() {
         var mon = mondayOf(viewDate);
