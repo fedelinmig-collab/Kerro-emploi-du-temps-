@@ -225,6 +225,38 @@
       .sendlog { margin-top: 16px; }
       .sendlog .logrow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-top: 1px dashed var(--line); font-size: 0.88rem; font-weight: 700; color: var(--ink-2); }
       .contact-row.sel { outline: 2px solid var(--brand); outline-offset: -2px; }
+
+      /* ---------- Interactions ludiques ---------- */
+      @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes rippleAnim { to { transform: scale(1); opacity: 0; } }
+      @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+      @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+      .navbtn, .seg button, .btn, .daychip, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig {
+        position: relative; overflow: hidden;
+        transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s;
+      }
+      .navbtn:active, .seg button:active, .btn:active, .daychip:active, .addbtn:active, .weekday:active, .editbtn:active, .expandbtn:active {
+        transform: scale(0.94);
+      }
+      .daychip.sel { animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .list .task { animation: fadeUp 0.35s ease both; }
+      .list .task:nth-child(2) { animation-delay: 0.04s; }
+      .list .task:nth-child(3) { animation-delay: 0.08s; }
+      .list .task:nth-child(4) { animation-delay: 0.12s; }
+      .list .task:nth-child(5) { animation-delay: 0.16s; }
+      .list .task:nth-child(6) { animation-delay: 0.2s; }
+      .list .task:nth-child(7) { animation-delay: 0.24s; }
+      .list .task:nth-child(8) { animation-delay: 0.28s; }
+      .task.just-checked .box, .reminder.just-checked .box, .contact.just-checked .c-box {
+        animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .task.current .livechip { animation: floaty 1.8s ease-in-out infinite; }
+      .hero.done .ringbox { animation: wiggle 0.6s ease; }
+      .ripple {
+        position: absolute; border-radius: 50%; background: rgba(109, 75, 216, 0.25);
+        transform: scale(0); animation: rippleAnim 0.5s ease-out forwards; pointer-events: none;
+      }
       .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
       .task.open .lot { display: block; }
       .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
@@ -315,7 +347,7 @@
       <h1 id="greeting">Salut Fedelin</h1>
       <p class="motive" id="motive"></p>
 
-      <section class="hero" aria-label="Progression du jour">
+      <section class="hero" id="hero" aria-label="Progression du jour">
         <div class="ringbox">
           <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
             <defs>
@@ -1573,6 +1605,7 @@
         var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
         $("ringPct").textContent = pct + "%";
         $("ringFg").style.strokeDashoffset = (276.5 * (1 - pct / 100)).toFixed(1);
+        $("hero").className = "hero" + (p.total && p.done === p.total ? " done" : "");
         if (!p.total) {
           $("heroTitle").textContent = "Journée off";
           $("heroSub").textContent = "Rien au programme aujourd'hui — profite.";
@@ -1643,7 +1676,7 @@
           var lot = lotOf(key, it);
           var lp = lotProgress(key, it);
           var isCurrent = !it.orphan && isToday && curMin >= mins(it.s) && curMin < mins(it.e);
-          var html = '<article class="task' + (done ? " done" : "") + (isCurrent ? " current" : "") + (openLots[bk] ? " open" : "") +
+          var html = '<article class="task' + (done ? " done" : "") + (isCurrent ? " current" : "") + (openLots[bk] ? " open" : "") + ((done && bk === lastCheckedKey) ? " just-checked" : "") +
             '" style="--cat:var(--' + it.cat + ')">';
           html += '<div class="task-main">';
           html += '<button class="task-check" data-block="' + bk + '" role="checkbox" aria-checked="' + done + '" aria-label="Marquer « ' + esc(it.t) + ' » comme fait"><span class="box">' + checkSVG() + "</span></button>";
@@ -1666,7 +1699,7 @@
               var ck = contactKey(key, it, c.h);
               var cdone = !!checked[ck];
               var handle = c.h.replace(/^@/, "");
-              html += '<div class="contact' + (cdone ? " done" : "") + '">' +
+              html += '<div class="contact' + (cdone ? " done" : "") + ((cdone && ck === lastCheckedKey) ? " just-checked" : "") + '">' +
                 '<button class="c-check" data-contact="' + ck + '" role="checkbox" aria-checked="' + cdone + '" aria-label="DM envoyé à ' + esc(c.n) + '"><span class="c-box">' + checkSVG() + "</span></button>" +
                 '<span class="c-name">' + esc(c.n) + ' <span class="c-handle">' + esc(c.h) + "</span></span>" +
                 '<a class="ig" href="https://www.instagram.com/' + handle + '/" target="_blank" rel="noopener">Ouvrir</a></div>';
@@ -1718,11 +1751,13 @@
             var wasDone = isBlockDone(key, it);
             if (wasDone) {
               checked[bk] = false;
+              lastCheckedKey = null;
               // si le bloc était bouclé via le lot, on décoche aussi les contacts
               var lot = lotOf(key, it);
               if (lot && !checked[bk]) lot.forEach(function (c) { checked[contactKey(key, it, c.h)] = false; });
             } else {
               checked[bk] = true;
+              lastCheckedKey = bk;
             }
             afterToggle(key);
           });
@@ -1739,7 +1774,9 @@
         for (var k = 0; k < cts.length; k++) {
           cts[k].addEventListener("click", function () {
             var ck = this.getAttribute("data-contact");
-            checked[ck] = !checked[ck];
+            var willCheck = !checked[ck];
+            checked[ck] = willCheck;
+            lastCheckedKey = willCheck ? ck : null;
             afterToggle(key);
           });
         }
@@ -1876,7 +1913,7 @@
         var html = "";
         REMINDERS.forEach(function (r) {
           var done = !!checked["rem|" + r.id];
-          html += '<div class="reminder' + (done ? " done" : "") + '">' +
+          html += '<div class="reminder' + (done ? " done" : "") + ((done && ("rem|" + r.id) === lastCheckedKey) ? " just-checked" : "") + '">' +
             '<button class="task-check" data-rem="' + r.id + '" role="checkbox" aria-checked="' + done + '" aria-label="Marquer « ' + esc(r.t) + ' » comme fait"><span class="box">' + checkSVG() + "</span></button>" +
             '<div class="r-body"><div class="r-title">' + esc(r.t) + '</div><div class="r-sub">' + esc(r.s) + "</div></div></div>";
         });
@@ -1885,7 +1922,9 @@
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () {
             var id = this.getAttribute("data-rem");
-            checked["rem|" + id] = !checked["rem|" + id];
+            var willCheck = !checked["rem|" + id];
+            checked["rem|" + id] = willCheck;
+            lastCheckedKey = willCheck ? "rem|" + id : null;
             markDirty();
             renderReminders();
           });
@@ -2012,6 +2051,7 @@
       }
 
       var celebrated = {};
+      var lastCheckedKey = null; // dernière case cochée, pour l'animation « pop »
       function afterToggle(dateKey) {
         markDirty();
         render();
@@ -2054,6 +2094,21 @@
         else renderProspect();
         renderReminders();
       }
+
+      // Effet d'onde au toucher sur les boutons (ripple).
+      document.addEventListener("pointerdown", function (ev) {
+        var el = ev.target.closest ? ev.target.closest(".btn, .navbtn, .daychip, .seg button, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig") : null;
+        if (!el) return;
+        var rect = el.getBoundingClientRect();
+        var size = Math.max(rect.width, rect.height) * 2;
+        var rip = document.createElement("span");
+        rip.className = "ripple";
+        rip.style.width = rip.style.height = size + "px";
+        rip.style.left = (ev.clientX - rect.left - size / 2) + "px";
+        rip.style.top = (ev.clientY - rect.top - size / 2) + "px";
+        el.appendChild(rip);
+        setTimeout(function () { rip.remove(); }, 550);
+      });
 
       $("prevDay").addEventListener("click", function () { viewDate = addDays(viewDate, -1); render(); });
       $("nextDay").addEventListener("click", function () { viewDate = addDays(viewDate, 1); render(); });
