@@ -232,7 +232,7 @@
       @keyframes rippleAnim { to { transform: scale(1); opacity: 0; } }
       @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
       @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-      .navbtn, .seg button, .btn, .daychip, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig {
+      .navbtn, .seg button, .btn, .daychip, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig, .cal-dayhead, .cal-block {
         position: relative; overflow: hidden;
         transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s;
       }
@@ -257,6 +257,50 @@
         position: absolute; border-radius: 50%; background: rgba(109, 75, 216, 0.25);
         transform: scale(0); animation: rippleAnim 0.5s ease-out forwards; pointer-events: none;
       }
+
+      /* ---------- Vue semaine façon calendrier ---------- */
+      .calwrap { overflow-x: auto; margin-top: 16px; border-radius: 18px; }
+      .calgrid {
+        display: grid; grid-template-columns: 38px repeat(7, minmax(74px, 1fr));
+        grid-template-rows: auto 728px; min-width: 600px;
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .cal-corner { border-bottom: 1px solid var(--line); }
+      .cal-dayhead {
+        text-align: center; padding: 10px 2px 8px; border-bottom: 1px solid var(--line);
+        border-left: 1px solid var(--line); cursor: pointer; background: var(--card);
+      }
+      .cal-dayhead .cd-dow { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); }
+      .cal-dayhead .cd-num { display: block; font-family: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+      .cal-dayhead .cd-count { display: block; font-size: 0.68rem; font-weight: 800; color: var(--ink-2); margin-top: 2px; }
+      .cal-dayhead.today { background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
+      .cal-dayhead.today .cd-num { color: var(--brand); }
+      .cal-times { position: relative; }
+      .cal-times span {
+        position: absolute; right: 6px; transform: translateY(-50%);
+        font-size: 0.68rem; font-weight: 700; color: var(--ink-3);
+      }
+      .cal-col {
+        position: relative; border-left: 1px solid var(--line);
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, var(--line) 55px, var(--line) 56px);
+      }
+      .cal-col.today { background-color: color-mix(in srgb, var(--brand) 5%, transparent); }
+      .cal-col.off { background: var(--card-2); }
+      .cal-col.off .cal-off {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 0.72rem; font-weight: 800; color: var(--ink-3); writing-mode: vertical-rl;
+      }
+      .cal-block {
+        position: absolute; left: 3px; right: 3px; border-radius: 9px; padding: 4px 5px;
+        background: color-mix(in srgb, var(--cat) 16%, var(--card));
+        border-left: 3px solid var(--cat); overflow: hidden; cursor: pointer; text-align: left;
+        transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .cal-block:active { transform: scale(0.96); }
+      .cal-block .cb-time { display: block; font-size: 0.64rem; font-weight: 800; color: var(--cat); white-space: nowrap; }
+      .cal-block .cb-title { display: block; font-size: 0.72rem; font-weight: 800; line-height: 1.25; }
+      .calhint { margin-top: 10px; color: var(--ink-3); font-size: 0.85rem; font-weight: 600; text-align: center; }
       .lot { display: none; border-top: 1px dashed var(--line); padding: 6px 10px 10px; }
       .task.open .lot { display: block; }
       .lot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 4px; }
@@ -1878,31 +1922,54 @@
         render();
       });
 
+      /* Vue semaine façon calendrier : une colonne par jour, les blocs
+         placés à leur vraie heure (7h–20h), comme Google Agenda. */
       function renderWeek() {
         var mon = mondayOf(viewDate);
-        var html = '<div class="weekgrid">';
+        var dayStart = 7 * 60, dayEnd = 20 * 60, pxH = 56;
+        var spanH = (dayEnd - dayStart) / 60;
+        var html = '<div class="calwrap"><div class="calgrid" style="grid-template-rows: auto ' + (spanH * pxH) + 'px">';
+        html += '<div class="cal-corner"></div>';
         for (var i = 0; i < 7; i++) {
           var d = addDays(mon, i);
           var key = iso(d);
-          var items = dayItems(d);
           var p = dayProgress(d);
-          var pct = p.total ? Math.round(100 * p.done / p.total) : 0;
-          html += '<button class="weekday' + (key === todayISO ? " today" : "") + '" data-date="' + key + '">' +
-            '<span class="wd-top"><span class="wd-name">' + DOW[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + "</span>" +
-            '<span class="wd-count">' + (p.total ? p.done + "/" + p.total + " blocs" : "Off") + "</span></span>";
-          if (p.total) {
-            html += '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
-              '<span class="wd-tasks">' + items.map(function (it) { return esc(it.t); }).join(" · ") + "</span>";
-          } else {
-            html += '<span class="wd-tasks">Week-end off — repos complet.</span>';
-          }
-          html += "</button>";
+          html += '<button class="cal-dayhead' + (key === todayISO ? " today" : "") + '" data-date="' + key + '">' +
+            '<span class="cd-dow">' + DOW3[d.getDay()] + '</span>' +
+            '<span class="cd-num">' + d.getDate() + '</span>' +
+            '<span class="cd-count">' + (p.total ? p.done + "/" + p.total : "Off") + "</span></button>";
+        }
+        html += '<div class="cal-times">';
+        for (var h = 7; h <= 20; h++) {
+          html += '<span style="top:' + ((h - 7) * pxH) + 'px">' + h + "h</span>";
         }
         html += "</div>";
+        for (var j = 0; j < 7; j++) {
+          var dd = addDays(mon, j);
+          var k = iso(dd);
+          var items = dayItems(dd).filter(function (it) { return !it.orphan; });
+          var isOff = j >= 5;
+          html += '<div class="cal-col' + (k === todayISO ? " today" : "") + (isOff ? " off" : "") + '" data-date="' + k + '">';
+          if (isOff) {
+            html += '<div class="cal-off">Week-end off</div>';
+          } else {
+            items.forEach(function (it) {
+              var top = Math.max(0, (mins(it.s) - dayStart) / 60 * pxH);
+              var height = Math.max(24, Math.min((mins(it.e) - mins(it.s)) / 60 * pxH - 2, spanH * pxH - top - 2));
+              var done = isBlockDone(k, it);
+              html += '<button class="cal-block" data-date="' + k + '" style="--cat:var(--' + it.cat + ");top:" + top + "px;height:" + height + "px;opacity:" + (done ? "0.55" : "1") + '" aria-label="' + esc(it.t) + " " + it.s.replace(":", "h") + " – " + it.e.replace(":", "h") + '">' +
+                (height >= 40 ? '<span class="cb-time">' + it.s.replace(":", "h") + " – " + it.e.replace(":", "h") + "</span>" : "") +
+                '<span class="cb-title">' + esc(it.t) + "</span></button>";
+            });
+          }
+          html += "</div>";
+        }
+        html += "</div></div>";
+        html += '<p class="calhint">Touche un bloc pour ouvrir la journée.</p>';
         $("content").innerHTML = html;
-        var cards = $("content").querySelectorAll(".weekday");
-        for (var j = 0; j < cards.length; j++) {
-          cards[j].addEventListener("click", function () {
+        var targets = $("content").querySelectorAll("[data-date]");
+        for (var n = 0; n < targets.length; n++) {
+          targets[n].addEventListener("click", function () {
             viewDate = fromISO(this.getAttribute("data-date"));
             viewMode = "day"; syncSeg(); render();
           });
@@ -2097,7 +2164,7 @@
 
       // Effet d'onde au toucher sur les boutons (ripple).
       document.addEventListener("pointerdown", function (ev) {
-        var el = ev.target.closest ? ev.target.closest(".btn, .navbtn, .daychip, .seg button, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig") : null;
+        var el = ev.target.closest ? ev.target.closest(".btn, .navbtn, .daychip, .seg button, .addbtn, .weekday, .editbtn, .expandbtn, .lot-all, .ig, .cal-dayhead, .cal-block") : null;
         if (!el) return;
         var rect = el.getBoundingClientRect();
         var size = Math.max(rect.width, rect.height) * 2;
