@@ -1,1 +1,33 @@
-{"background_color":"#101014","description":"Emploi du temps hebdomadaire de Fedelin, lundi au vendredi, week-end off. Cases à cocher synchronisées entre téléphone et ordinateur.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-maskable-512.png","type":"image/png"}],"lang":"fr","name":"Emploi du temps Kerro Air","orientation":"portrait","scope":"./","short_name":"Ma semaine","start_url":"./index.html","theme_color":"#6d4bd8"}
+{
+  "background_color": "#101014",
+  "description": "Emploi du temps hebdomadaire de Fedelin, lundi au vendredi, week-end off. Cases à cocher synchronisées entre téléphone et ordinateur.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "fr",
+  "name": "Emploi du temps Kerro Air",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Ma semaine",
+  "start_url": "./index.html",
+  "theme_color": "#6d4bd8",
+  "id": "./index.html"
+}
