@@ -7,7 +7,7 @@
    les téléphones récupèrent la nouvelle version automatiquement. */
 "use strict";
 
-var CACHE_VERSION = "emploi-du-temps-v1";
+var CACHE_VERSION = "emploi-du-temps-v2";
 var APP_SHELL = [
   "./",
   "./index.html",
